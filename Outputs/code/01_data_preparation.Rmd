@@ -29,7 +29,7 @@ Four DFO datasets and three climate indices are used, as described in Methods
 
 | Object written | Contents | Used by |
 |---|---|---|
-| `annual_series.csv` | one row per year: occupancy, SSB, prop_old, catch, climate, value | 03, 05 |
+| `annual_series.csv` | one row per year: occupancy, SB, prop_old, catch, climate, value | 03, 05 |
 | `section_year.csv` | section × year spawn biomass and presence on the historically-used sections | 02, 03 |
 | `site_year_spawn.csv` | location × year spawn biomass (per-site annual maximum) | 02, 06 |
 | `test_fishery_age.csv` | annual test-fishery age structure, 1977-2024 | 04 |
@@ -40,7 +40,7 @@ Four DFO datasets and three climate indices are used, as described in Methods
 
 ---
 
-## 1  Spawn index → per-site annual maxima, section occupancy, SSB
+## 1  Spawn index → per-site annual maxima, section occupancy, SB
 
 The spawn index estimates spawning biomass from egg deposition; per-record biomass is
 `Surface + Understory + Macrocystis`. Because the *number* of spawn records per site-year
@@ -96,7 +96,7 @@ cat(sprintf("SoG records with no biomass estimate: %d (%d Incomplete, excluded; 
             sum(nobio), sum(nobio & spawn_sog_raw$Method %in% "Incomplete"),
             sum(nobio & !spawn_sog_raw$Method %in% "Incomplete")))
 
-## Sensitivity (Supplementary Table S7): section occupancy under three presence rules
+## Sensitivity (Supplementary Table S9): section occupancy under three presence rules
 occ_rule <- function(rec) {
   sy_r <- rec %>% filter(!is.na(Longitude), !is.na(Latitude)) %>% distinct(Section, Year)
   secs <- sy_r %>% count(Section) %>% filter(n >= MIN_ACTIVE) %>% pull(Section)
@@ -130,12 +130,12 @@ occ <- sy %>% group_by(Year) %>%
 
 ## annual spawn biomass (SB) = sum of all spawn records, i.e. the raw, unscaled DFO spawn index
 ## (not the model-estimated, q-scaled SSB of the stock assessment)
-## (Grinnell et al. 2023). SSB_max = sum of per-site annual maxima, kept as a sensitivity
+## (Grinnell et al. 2023). SB_max = sum of per-site annual maxima, kept as a sensitivity
 ## check because multiple records per location-year were more common before the collapse.
-SSB <- spawn_all %>% group_by(Year) %>%
-  summarise(SSB = sum(spawn_bio, na.rm = TRUE), .groups = "drop") %>%
+SB <- spawn_all %>% group_by(Year) %>%
+  summarise(SB = sum(spawn_bio, na.rm = TRUE), .groups = "drop") %>%
   left_join(site_year %>% group_by(Year) %>%
-              summarise(SSB_max = sum(spawn_bio, na.rm = TRUE), .groups = "drop"),
+              summarise(SB_max = sum(spawn_bio, na.rm = TRUE), .groups = "drop"),
             by = "Year")
 
 cat(sprintf("N_all = %d historically-used sections (dropped: %s)\n",
@@ -390,8 +390,8 @@ old_removed <- catch_gear %>%
   group_by(Year) %>%
   summarise(catch_total_t = sum(catch_t, na.rm = TRUE),
             old_removed_t = sum(old_removed_t, na.rm = TRUE), .groups = "drop") %>%
-  left_join(SSB, by = "Year") %>%
-  mutate(old_removed_frac = old_removed_t / (SSB + catch_total_t))
+  left_join(SB, by = "Year") %>%
+  mutate(old_removed_frac = old_removed_t / (SB + catch_total_t))
 ```
 
 ---
@@ -457,7 +457,7 @@ cat(sprintf("Real value per tonne: %d years with data (%d-%d); peak %s CAD in %d
 
 ```{r annual}
 annual <- occ %>%
-  left_join(SSB,          by = "Year") %>%
+  left_join(SB,          by = "Year") %>%
   left_join(prop_old %>% select(Year, prop_old_wt, prop_old_n, n_samples, n_aged,
                                 fishery_source), by = "Year") %>%
   left_join(old_removed %>% select(Year, catch_total_t, old_removed_t, old_removed_frac),

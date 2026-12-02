@@ -1,6 +1,6 @@
 ---
 title: "05 - Drivers of spawning occupancy"
-subtitle: "Results 2.3: AR(1)-GAMM model set, collinearity, alternative drivers and robustness (Supplementary Tables S2-S5, Figs. S4-S5)"
+subtitle: "Results 2.3: AR(1)-GAMM model set, collinearity, alternative drivers and robustness (Supplementary Tables S4-S7, Figs. S4-S5)"
 author: "Sarah Ohayon, Jacob T. Dingwall, Amanda E. Bates"
 date: "`r Sys.Date()`"
 output:
@@ -44,18 +44,18 @@ cat(sprintf("cor(prop_old_wt, prop_old_n) = %.4f\n", cor(dm$prop_old_wt, dm$prop
 
 ---
 
-## 1  Supplementary Table S3 - collinearity screening
+## 1  Supplementary Table S5 - collinearity screening
 
 Screening is distinct from model selection: it establishes only that predictors entered into
 the *same* model are not redundant. The two derived removal metrics are algebraic functions
 of catch and the proportion of old fish, so they are collinear with their parents by
 construction and are never entered jointly with them; each is tested separately in
-Table S5.
+Table S7.
 
 ```{r vif}
 ## value per tonne is not a candidate driver: it is treated as the market incentive upstream of
 ## selectivity (Results), not as a rival mechanism, and is shown descriptively in Fig. 1f
-vif_set <- c("prop_old_wt","catch_total_t","SSB",
+vif_set <- c("prop_old_wt","catch_total_t","SB",
              "mean_SST","ONI_ann","mean_PDO")
 vd <- dm %>% select(all_of(vif_set)) %>% drop_na()
 Xv <- model.matrix(~ ., data = vd)[, -1]
@@ -63,25 +63,25 @@ vif <- sapply(seq_len(ncol(Xv)), function(i) 1/(1 - summary(lm(Xv[, i] ~ Xv[, -i
 
 pretty_names <- c(prop_old_wt   = "Proportion of old fish",
                   catch_total_t = "Total catch",
-                  SSB           = "Spawn biomass",
+                  SB           = "Spawn biomass",
                   mean_SST      = "Mean SST",
                   ONI_ann       = "Oceanic Nino Index",
                   mean_PDO      = "Pacific Decadal Oscillation")
 
-tabS3 <- tibble(Predictor = pretty_names[colnames(Xv)],
+tabS5 <- tibble(Predictor = pretty_names[colnames(Xv)],
                 VIF = round(vif, 2),
                 `r with occupancy` = round(sapply(colnames(Xv),
                     function(v) cor(dm$occupancy, dm[[v]], use = "complete.obs")), 2)) %>%
   arrange(desc(VIF))
-save_tab(tabS3, "TableS3_collinearity_VIF")
-kable(tabS3, caption = sprintf(
-  "Supplementary Table S3. Variance-inflation factors and correlation with occupancy (n = %d complete years). All VIF < %.1f.",
+save_tab(tabS5, "TableS5_collinearity_VIF")
+kable(tabS5, caption = sprintf(
+  "Supplementary Table S5. Variance-inflation factors and correlation with occupancy (n = %d complete years). All VIF < %.1f.",
   nrow(vd), ceiling(10*max(vif))/10))
 ```
 
 ---
 
-## 2  Supplementary Table S2 - the driver-combination model set
+## 2  Supplementary Table S4 - the driver-combination model set
 
 The candidate set spans a null model, every subset of the three climate indices, the fishery
 predictor alone and additively with each climate subset, and each fishery × climate tensor
@@ -143,16 +143,16 @@ run_model_set <- function(old_var, label = "prop_old", data = dm) {
     arrange(dAIC) %>% relocate(dAIC, .after = AIC)
 }
 
-tabS2 <- run_model_set("prop_old_wt")
-save_tab(tabS2, "TableS2_model_selection")
-kable(tabS2, caption = sprintf(
-  "Supplementary Table S2. Model selection for annual spawning occupancy. AR(1)-GAMMs of logit(occupancy), %d-%d (n = %d years), ordered by dAIC.",
+tabS4 <- run_model_set("prop_old_wt")
+save_tab(tabS4, "TableS4_model_selection")
+kable(tabS4, caption = sprintf(
+  "Supplementary Table S4. Model selection for annual spawning occupancy. AR(1)-GAMMs of logit(occupancy), %d-%d (n = %d years), ordered by dAIC.",
   min(dm$Year), max(dm$Year), nrow(dm)))
 ```
 
 ---
 
-## 3  Supplementary Table S4 - smooth-term statistics
+## 3  Supplementary Table S6 - smooth-term statistics
 
 ```{r smooths}
 m_best <- fit_one("s(prop_old_wt,k=5)+s(mean_SST,k=5)", "REML")
@@ -172,11 +172,11 @@ smooth_rows <- function(m, model_label) {
          P     = signif(st[, "p-value"], 3))
 }
 
-tabS4 <- bind_rows(
+tabS6 <- bind_rows(
   smooth_rows(m_best, "Best-supported: prop_old + SST"),
   smooth_rows(m_full, "Full additive: prop_old + SST + ONI + PDO"))
-save_tab(tabS4, "TableS4_smooth_terms")
-kable(tabS4, caption = "Supplementary Table S4. Smooth-term statistics for the best-supported and full additive models.")
+save_tab(tabS6, "TableS6_smooth_terms")
+kable(tabS6, caption = "Supplementary Table S6. Smooth-term statistics for the best-supported and full additive models.")
 
 cat(sprintf("\nprop_old alone : adj. R2 = %.3f | phi = %.3f\n",
             summary(m_old$gam)$r.sq, get_phi(m_old)))
@@ -186,14 +186,14 @@ cat(sprintf("prop_old + SST : adj. R2 = %.3f | phi = %.3f\n",
             summary(m_best$gam)$r.sq, get_phi(m_best)))
 cat(sprintf("Full additive  : adj. R2 = %.3f | phi = %.3f | dAIC vs best = %.1f\n",
             summary(m_full$gam)$r.sq, get_phi(m_full),
-            tabS2$dAIC[tabS2$Model == "prop_old+SST+ONI+PDO"]))
+            tabS4$dAIC[tabS4$Model == "prop_old+SST+ONI+PDO"]))
 cat(sprintf("Interaction models: minimum dAIC = %.1f\n",
-            min(tabS2$dAIC[tabS2$Class == "interaction"])))
+            min(tabS4$dAIC[tabS4$Class == "interaction"])))
 ```
 
 ---
 
-## 4  Supplementary Table S5 - alternative drivers
+## 4  Supplementary Table S7 - alternative drivers
 
 Each alternative predictor is fitted alone, and then added to the best-supported model. If
 selectivity is the operative mechanism, the *amount* removed and the *stock size* should each
@@ -216,20 +216,20 @@ alt_row <- function(var, label, data = dm) {
          `phi (model)` = get_phi(mad))
 }
 
-tabS5 <- bind_rows(
+tabS7 <- bind_rows(
   alt_row("catch_total_t",    "Total catch"),
   alt_row("old_removed_t",    "Tonnage of old fish removed"),
   alt_row("old_removed_frac", "Population fraction of old fish removed"),
-  alt_row("SSB",              "Spawn biomass"))
-save_tab(tabS5, "TableS5_alternative_drivers")
-kable(tabS5, caption = sprintf(
-  "Supplementary Table S5. Alternative drivers of spawning occupancy, each fitted alone and added to the best-supported model (prop_old + SST; adj. R2 = %.2f, phi = %.2f).",
+  alt_row("SB",              "Spawn biomass"))
+save_tab(tabS7, "TableS7_alternative_drivers")
+kable(tabS7, caption = sprintf(
+  "Supplementary Table S7. Alternative drivers of spawning occupancy, each fitted alone and added to the best-supported model (prop_old + SST; adj. R2 = %.2f, phi = %.2f).",
   summary(m_best$gam)$r.sq, get_phi(m_best)))
 
-## Supplementary Table S7 (GAMM columns): the occupancy models refitted on each presence rule
+## Supplementary Table S9 (GAMM columns): the occupancy models refitted on each presence rule
 ## (series written by 01), joined to the break and decoupling columns written by 03.
 occ_rules <- read_csv(file.path(DERIVED, "occupancy_rule_sensitivity.csv"), show_col_types = FALSE)
-tabS7b <- occ_rules %>% group_by(rule) %>% group_modify(function(x, k) {
+tabS9b <- occ_rules %>% group_by(rule) %>% group_modify(function(x, k) {
   dr <- dm %>% select(-occupancy, -logit_occ) %>%
     inner_join(x %>% select(Year, occupancy), by = "Year") %>%
     mutate(logit_occ = qlogis(pmin(pmax(occupancy, 0.001), 0.999)))
@@ -246,13 +246,13 @@ tabS7b <- occ_rules %>% group_by(rule) %>% group_modify(function(x, k) {
          `dAIC, prop_old + SST vs prop_old alone` = round(aic_ml("s(prop_old_wt,k=5)+s(mean_SST,k=5)") - a_old, 1),
          `dAIC, null vs prop_old alone`           = round(aic_ml("1") - a_old, 1))
 }) %>% ungroup()
-tabS7 <- read_csv(file.path(TABS, "TableS7_occupancy_rule_part_decoupling.csv"), show_col_types = FALSE) %>%
-  left_join(tabS7b, by = "rule") %>%
+tabS9 <- read_csv(file.path(TABS, "TableS9_occupancy_rule_part_decoupling.csv"), show_col_types = FALSE) %>%
+  left_join(tabS9b, by = "rule") %>%
   rename(`Presence rule` = rule) %>%
   arrange(match(`Presence rule`, c("Surveyed spawn records (main analysis)",
                                    "Spawn biomass > 0 only", "All spawn records")))
-save_tab(tabS7, "TableS7_occupancy_rule_sensitivity")
-kable(tabS7, caption = "Supplementary Table S7. Sensitivity of the occupancy results to the rule for which spawn records count as presence.")
+save_tab(tabS9, "TableS9_occupancy_rule_sensitivity")
+kable(tabS9, caption = "Supplementary Table S9. Sensitivity of the occupancy results to the rule for which spawn records count as presence.")
 ```
 
 Two predictors return nominally significant smooth terms despite a **negative** adjusted R²
@@ -351,7 +351,7 @@ Two questions the Results ask of this relationship: is it an artefact of the 198
 surface to dive surveys, and is it merely a contrast between the pre- and post-collapse eras?
 Both are answered by refitting inside a single survey method and inside the pre-collapse era
 alone. Each subset is fitted twice: with the primary AR(1) GAMM used throughout the paper
-(as in Table S2 and Fig. S4) and with the AR(1) GLS slope used for the phase-controlled test,
+(as in Table S4 and Fig. S4) and with the AR(1) GLS slope used for the phase-controlled test,
 so that the manuscript and the supplement can quote the same model.
 
 ```{r subset-refits}

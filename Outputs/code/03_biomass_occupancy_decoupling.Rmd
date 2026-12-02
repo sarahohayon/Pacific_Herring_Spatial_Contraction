@@ -1,6 +1,6 @@
 ---
 title: "03 - Biomass recovery without spatial recovery"
-subtitle: "Results 2.1: change-point, hysteresis, matched-biomass contrast, and the survey-rescaling sensitivity (Supplementary Table S1)"
+subtitle: "Results 2.1: change-point, hysteresis, matched-biomass contrast, and the survey-rescaling sensitivity (Supplementary Table S3)"
 author: "Sarah Ohayon, Jacob T. Dingwall, Amanda E. Bates"
 date: "`r Sys.Date()`"
 output:
@@ -25,7 +25,7 @@ Every statistic reported in Results §2.1 is produced here. The argument has fou
 2. once that break is accounted for, biomass has no detectable effect on occupancy;
 3. contrasting the two phases *at equivalent biomass* shows the same gap;
 4. the conclusion survives any plausible rescaling of the older surface-survey index
-   (**Supplementary Table S1**), including corrections large enough to erase the apparent
+   (**Supplementary Table S3**), including corrections large enough to erase the apparent
    biomass recovery altogether.
 
 ```{r load}
@@ -33,9 +33,9 @@ annual    <- read_csv(file.path(DERIVED, "annual_series.csv"), show_col_types = 
 site_year <- read_csv(file.path(DERIVED, "site_year_spawn.csv"), show_col_types = FALSE)
 
 d <- annual %>%
-  select(Year, n_active, occupancy, SSB) %>%
+  select(Year, n_active, occupancy, SB) %>%
   filter(!is.na(occupancy)) %>%
-  mutate(SSBk  = SSB/1000,
+  mutate(SBk  = SB/1000,
          phase = factor(if_else(Year < BREAK_YEAR, "Pre-collapse", "Post-collapse"),
                         levels = c("Pre-collapse","Post-collapse"))) %>%
   arrange(Year)
@@ -120,34 +120,34 @@ cat(sprintf("  mean %% of location-years with >1 record: before %.0f%%, after %.
 ## 2  Biomass does not explain occupancy once the phase is accounted for
 
 ```{r hysteresis-model}
-m_hyst <- lm(occupancy ~ scale(SSB) + phase, data = d)
+m_hyst <- lm(occupancy ~ scale(SB) + phase, data = d)
 print(round(summary(m_hyst)$coefficients, 4))
 
-p_ssb   <- summary(m_hyst)$coefficients["scale(SSB)", "Pr(>|t|)"]
+p_sb   <- summary(m_hyst)$coefficients["scale(SB)", "Pr(>|t|)"]
 p_phase <- summary(m_hyst)$coefficients[grep("^phase", rownames(summary(m_hyst)$coefficients)),
                                         "Pr(>|t|)"]
-cat(sprintf("\nSSB: P %s | collapse phase: P %s\n", fmt_p(p_ssb), fmt_p(p_phase)))
+cat(sprintf("\nSB: P %s | collapse phase: P %s\n", fmt_p(p_sb), fmt_p(p_phase)))
 
-cat(sprintf("Mean SSB: pre %.0f kt, post %.0f kt (post/pre = %.2f)\n",
-            mean(pre$SSBk), mean(post$SSBk), mean(post$SSBk)/mean(pre$SSBk)))
-cat(sprintf("Peak SSB: %.0f kt in %d; pre-collapse maximum %.0f kt in %d\n",
-            max(d$SSBk), d$Year[which.max(d$SSBk)],
-            max(pre$SSBk), pre$Year[which.max(pre$SSBk)]))
-cat(sprintf("Minimum SSB: %.0f kt in %d, occupancy that year = %.0f%%\n",
-            min(d$SSBk), d$Year[which.min(d$SSBk)], 100*d$occupancy[which.min(d$SSBk)]))
+cat(sprintf("Mean SB: pre %.0f kt, post %.0f kt (post/pre = %.2f)\n",
+            mean(pre$SBk), mean(post$SBk), mean(post$SBk)/mean(pre$SBk)))
+cat(sprintf("Peak SB: %.0f kt in %d; pre-collapse maximum %.0f kt in %d\n",
+            max(d$SBk), d$Year[which.max(d$SBk)],
+            max(pre$SBk), pre$Year[which.max(pre$SBk)]))
+cat(sprintf("Minimum SB: %.0f kt in %d, occupancy that year = %.0f%%\n",
+            min(d$SBk), d$Year[which.min(d$SBk)], 100*d$occupancy[which.min(d$SBk)]))
 ```
 
 ### Matched-biomass contrast
 
 Because the two phases differ in mean biomass, the phase effect is re-examined over the
-range of SSB actually observed before the collapse, so that pre- and post-collapse years are
+range of SB actually observed before the collapse, so that pre- and post-collapse years are
 contrasted at equivalent biomass.
 
 ```{r matched}
 matched_contrast <- function(dat) {
-  rng <- range(dat$SSB[dat$phase == "Pre-collapse"])
+  rng <- range(dat$SB[dat$phase == "Pre-collapse"])
   a <- dat %>% filter(phase == "Pre-collapse")
-  b <- dat %>% filter(phase == "Post-collapse", SSB >= rng[1], SSB <= rng[2])
+  b <- dat %>% filter(phase == "Post-collapse", SB >= rng[1], SB <= rng[2])
   tibble(occ_pre = mean(a$occupancy), n_pre = nrow(a),
          occ_post_matched = mean(b$occupancy), n_post_matched = nrow(b))
 }
@@ -158,7 +158,7 @@ cat(sprintf("At equivalent biomass: pre %.0f%% (n = %d) vs post %.0f%% (n = %d)\
 
 ---
 
-## 3  Supplementary Table S1 - sensitivity to rescaling the surface-survey index
+## 3  Supplementary Table S3 - sensitivity to rescaling the surface-survey index
 
 Surface and dive surveys are not on the same scale: surface surveys used subjective
 intensity categories before 1978 and systematically underestimate spawn width, a direct
@@ -172,43 +172,43 @@ If the decoupling were an artefact of the index scale, some value of *k* should 
 significant and close the occupancy gap. None does.
 
 ```{r tableS1}
-k_equalise <- mean(post$SSB) / mean(pre$SSB)
-cat(sprintf("k that equalises pre- and post-collapse mean SSB: %.2f\n", k_equalise))
+k_equalise <- mean(post$SB) / mean(pre$SB)
+cat(sprintf("k that equalises pre- and post-collapse mean SB: %.2f\n", k_equalise))
 
 k_grid <- sort(unique(round(c(1, 1.25, 1.5, k_equalise, 2, 2.5, 3), 2)))
 
-tabS1 <- map_dfr(k_grid, function(k) {
-  dk <- d %>% mutate(SSB = if_else(Year <= 1987, SSB * k, SSB), SSBk = SSB/1000)
-  m  <- lm(occupancy ~ scale(SSB) + phase, data = dk)
+tabS3 <- map_dfr(k_grid, function(k) {
+  dk <- d %>% mutate(SB = if_else(Year <= 1987, SB * k, SB), SBk = SB/1000)
+  m  <- lm(occupancy ~ scale(SB) + phase, data = dk)
   cf <- summary(m)$coefficients
   mc <- matched_contrast(dk)
   pk <- dk %>% filter(phase == "Pre-collapse"); qk <- dk %>% filter(phase == "Post-collapse")
   tibble(`Surface-era scaling k`     = k,
-         `Mean pre-collapse SB (kt)`  = round(mean(pk$SSBk)),
-         `Mean post-collapse SB (kt)` = round(mean(qk$SSBk)),
-         `Post/pre biomass ratio`      = round(mean(qk$SSBk)/mean(pk$SSBk), 2),
-         `SB P`   = signif(cf["scale(SSB)","Pr(>|t|)"], 2),
+         `Mean pre-collapse SB (kt)`  = round(mean(pk$SBk)),
+         `Mean post-collapse SB (kt)` = round(mean(qk$SBk)),
+         `Post/pre biomass ratio`      = round(mean(qk$SBk)/mean(pk$SBk), 2),
+         `SB P`   = signif(cf["scale(SB)","Pr(>|t|)"], 2),
          `Phase P` = signif(cf[grep("^phase", rownames(cf)),"Pr(>|t|)"], 2),
          `Occupancy pre (%)`               = round(100*mc$occ_pre),
          `Occupancy post, matched SB (%)` = round(100*mc$occ_post_matched),
          `n matched post-collapse years`   = mc$n_post_matched)
 })
 
-save_tab(tabS1, "TableS1_survey_rescaling_sensitivity")
+save_tab(tabS3, "TableS3_survey_rescaling_sensitivity")
 
-## Supplementary Table S7 (break and decoupling columns): the same statistics under three
+## Supplementary Table S9 (break and decoupling columns): the same statistics under three
 ## rules for which spawn records count as presence (series written by 01). 05 adds the GAMM.
 occ_rules <- read_csv(file.path(DERIVED, "occupancy_rule_sensitivity.csv"), show_col_types = FALSE) %>%
   filter(Year %in% d$Year) %>%
-  left_join(d %>% select(Year, SSB), by = "Year") %>%
+  left_join(d %>% select(Year, SB), by = "Year") %>%
   mutate(phase = factor(if_else(Year < BREAK_YEAR, "Pre-collapse", "Post-collapse"),
                         levels = c("Pre-collapse", "Post-collapse")))
-tabS7a <- occ_rules %>% group_by(rule) %>% group_modify(function(x, k) {
+tabS9a <- occ_rules %>% group_by(rule) %>% group_modify(function(x, k) {
   x  <- arrange(x, Year)
   sc <- sctest(x$occupancy ~ 1, type = "supF")
   bp <- breakpoints(x$occupancy ~ 1, breaks = 1)
   ci <- tryCatch(confint(bp, breaks = 1)$confint, error = function(e) c(NA, NA, NA))
-  cf <- summary(lm(occupancy ~ scale(SSB) + phase, data = x))$coefficients
+  cf <- summary(lm(occupancy ~ scale(SB) + phase, data = x))$coefficients
   mc <- matched_contrast(x)
   tibble(Sections = x$n_sections[1],
          supF     = round(sc$statistic),
@@ -216,28 +216,28 @@ tabS7a <- occ_rules %>% group_by(rule) %>% group_modify(function(x, k) {
          `Occupancy pre (%)`  = round(100*mean(x$occupancy[x$phase == "Pre-collapse"])),
          `Occupancy post (%)` = round(100*mean(x$occupancy[x$phase == "Post-collapse"])),
          `Occupancy post, matched SB (%)` = round(100*mc$occ_post_matched),
-         `SB P`   = signif(cf["scale(SSB)", "Pr(>|t|)"], 2),
+         `SB P`   = signif(cf["scale(SB)", "Pr(>|t|)"], 2),
          `Phase P` = signif(cf["phasePost-collapse", "Pr(>|t|)"], 2))
 }) %>% ungroup()
-save_tab(tabS7a, "TableS7_occupancy_rule_part_decoupling")
-kable(tabS7a, caption = "Occupancy decoupling under three presence rules")
-kable(tabS1, caption = paste(
-  "Supplementary Table S1. Sensitivity of the biomass-occupancy decoupling to rescaling of",
+save_tab(tabS9a, "TableS9_occupancy_rule_part_decoupling")
+kable(tabS9a, caption = "Occupancy decoupling under three presence rules")
+kable(tabS3, caption = paste(
+  "Supplementary Table S3. Sensitivity of the biomass-occupancy decoupling to rescaling of",
   "the surface-survey era (<= 1987) spawn index. k = 1 is the published index;",
   sprintf("k = %.2f equalises mean pre- and post-collapse biomass, eliminating the", k_equalise),
-  "apparent recovery. Occupancy is compared over the range of SSB observed before the collapse."))
+  "apparent recovery. Occupancy is compared over the range of SB observed before the collapse."))
 
 ## report what the table shows, rather than asserting non-significance
-k_sig <- tabS1$`Surface-era scaling k`[tabS1$`SB P` < 0.05]
-cat(sprintf("\nAcross the full range of k: SSB P = %.3f-%.2f; %s; phase P %s throughout.\n",
-            min(tabS1$`SB P`), max(tabS1$`SB P`),
+k_sig <- tabS3$`Surface-era scaling k`[tabS3$`SB P` < 0.05]
+cat(sprintf("\nAcross the full range of k: SB P = %.3f-%.2f; %s; phase P %s throughout.\n",
+            min(tabS3$`SB P`), max(tabS3$`SB P`),
             if (length(k_sig)) paste0("P < 0.05 only at k = ", paste(k_sig, collapse = ", "),
-                                      " (within-phase SSB effect negative)") else "never significant",
-            fmt_p(max(tabS1$`Phase P`))))
+                                      " (within-phase SB effect negative)") else "never significant",
+            fmt_p(max(tabS3$`Phase P`))))
 cat(sprintf("Occupancy at matched biomass: pre %d%%, post %d-%d%%.\n",
-            unique(tabS1$`Occupancy pre (%)`)[1],
-            min(tabS1$`Occupancy post, matched SB (%)`),
-            max(tabS1$`Occupancy post, matched SB (%)`)))
+            unique(tabS3$`Occupancy pre (%)`)[1],
+            min(tabS3$`Occupancy post, matched SB (%)`),
+            max(tabS3$`Occupancy post, matched SB (%)`)))
 ```
 
 ---
@@ -466,7 +466,7 @@ pS1
 
 Panels **a**, **e** and **f** of Figure 1 are built here from the derived series, so the
 figure and the statistics above can never diverge (panels b, c and d are drawn by
-`Fig1_bcd_SoG_pipeline.R`). Panel **a** plots the same `SSB` column used by every model in
+`Fig1_bcd_SoG_pipeline.R`). Panel **a** plots the same `SB` column used by every model in
 this chapter: the sum of all spawn records (the DFO spawn index; §1 of chapter 01).
 
 ```{r fig1-data}
@@ -492,7 +492,7 @@ value_two <- read_excel(F_VALUE, sheet = 1) %>%
   group_by(Year) %>% summarise(across(everything(), ~mean(.x, na.rm = TRUE)), .groups = "drop") %>%
   mutate(across(c(Nominal, Real2024), ~ifelse(is.nan(.x) | .x <= 0, NA_real_, .x)))
 
-cat(sprintf("Fig 1 inputs | SSB %d-%d | catch areas %d | TAC %d yr | value %d yr\n",
+cat(sprintf("Fig 1 inputs | SB %d-%d | catch areas %d | TAC %d yr | value %d yr\n",
             min(d$Year), max(d$Year), n_distinct(catch_area$area_f),
             nrow(tac), sum(!is.na(value_two$Real2024))))
 ```
@@ -503,7 +503,7 @@ shade_layer <- geom_rect(data = shade_df,
                          inherit.aes = FALSE, fill = "grey85", alpha = 0.45)
 
 ## ---- a  Spawn biomass (SB) ------------------------------------------------
-p1a <- ggplot(d, aes(Year, SSBk)) +
+p1a <- ggplot(d, aes(Year, SBk)) +
   shade_layer +
   geom_line(linewidth = 0.9, lineend = "round") +
   geom_smooth(method = "gam", formula = y ~ s(x, k = 10), se = TRUE,
@@ -538,7 +538,7 @@ p1f <- ggplot(value_two, aes(Year)) +
 ## panels b, c and d of Figure 1 are drawn by Fig1_bcd_SoG_pipeline.R
 for (nm in c("a","e","f")) {
   save_fig(get(paste0("p1", nm)), paste0("Fig1", nm, "_",
-    c(a="SSB", e="catch_by_area", f="value_per_tonne")[[nm]]))
+    c(a="SB", e="catch_by_area", f="value_per_tonne")[[nm]]))
 }
 p1a / p1e / p1f
 ```
@@ -554,24 +554,24 @@ sessionInfo()
 
 ---
 
-## Sensitivity: SSB as per-location annual maxima
+## Sensitivity: SB as per-location annual maxima
 
-Main-text SSB is the sum of all spawn records (DFO spawn index). Because multiple records per
+Main-text SB is the sum of all spawn records (DFO spawn index). Because multiple records per
 location-year were far more common before the collapse, the biomass-occupancy model is repeated
-with SSB_max, the sum of per-location annual maxima.
+with SB_max, the sum of per-location annual maxima.
 
-```{r ssb-max-sensitivity}
+```{r sb-max-sensitivity}
 ann_s <- read_csv(file.path(DERIVED, "annual_series.csv"), show_col_types = FALSE) %>%
   mutate(phase = factor(if_else(Year < BREAK_YEAR, "Pre-collapse", "Post-collapse"),
                         levels = c("Pre-collapse", "Post-collapse")))
-m_max <- lm(occupancy ~ scale(SSB_max) + phase, data = ann_s)
-rng_max <- range(ann_s$SSB_max[ann_s$phase == "Pre-collapse"])
-cat(sprintf("SSB_max sensitivity: SSB P = %.2f | phase P %s | occupancy pre %.0f%% vs post at matched SSB_max %.0f%%\n",
-            summary(m_max)$coefficients["scale(SSB_max)", "Pr(>|t|)"],
+m_max <- lm(occupancy ~ scale(SB_max) + phase, data = ann_s)
+rng_max <- range(ann_s$SB_max[ann_s$phase == "Pre-collapse"])
+cat(sprintf("SB_max sensitivity: SB P = %.2f | phase P %s | occupancy pre %.0f%% vs post at matched SB_max %.0f%%\n",
+            summary(m_max)$coefficients["scale(SB_max)", "Pr(>|t|)"],
             fmt_p(summary(m_max)$coefficients["phasePost-collapse", "Pr(>|t|)"]),
             100 * mean(ann_s$occupancy[ann_s$phase == "Pre-collapse"]),
             100 * mean(ann_s$occupancy[ann_s$phase == "Post-collapse" &
-                                         ann_s$SSB_max >= rng_max[1] & ann_s$SSB_max <= rng_max[2]])))
+                                         ann_s$SB_max >= rng_max[1] & ann_s$SB_max <= rng_max[2]])))
 loc_multi <- read_csv(file.path(DERIVED, "site_year_spawn_all.csv"), show_col_types = FALSE) %>%
   mutate(era = if_else(Year < BREAK_YEAR, "pre", "post")) %>% group_by(era) %>%
   summarise(pct_multi_record = round(100 * mean(n_records > 1)), .groups = "drop")

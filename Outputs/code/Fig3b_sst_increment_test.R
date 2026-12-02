@@ -1,5 +1,5 @@
 ## =============================================================================
-## Does SST add more to the older-fish model than chance would? (Table S8c)
+## Does SST add more to the older-fish model than chance would? (Table S10c)
 ## SST is shifted in time within collapse phase while older fish is left unchanged; each time
 ## older fish + SST is refitted and the gain in adjusted R2 is recorded (1,000 times).
 ## Run from Outputs/code:  Rscript Fig3b_sst_increment_test.R

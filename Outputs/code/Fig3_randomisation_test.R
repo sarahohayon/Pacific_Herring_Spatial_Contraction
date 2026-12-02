@@ -1,5 +1,5 @@
 ## =============================================================================
-## Randomization test of the slope of occupancy on the proportion of older fish (Table S8a)
+## Randomization test of the slope of occupancy on the proportion of older fish (Table S10a)
 ## Is the observed slope stronger than when the two series are paired at random?
 ##   shift    moves the older-fish series in time with wrap-around, within era or phase.
 ##            It keeps the series' own autocorrelation, so this is the test reported.

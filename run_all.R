@@ -20,10 +20,10 @@ scripts <- c(
   "Fig1_bcd_SoG_pipeline.R",        # Figure 1 b, c, d
   "Fig2bcd_manuscript_style.R",     # Figure 2 b, c, d
   "Fig2c_length_at_age_tests.R",    # length-at-age tests (Results)
-  "Fig3b_null_draws.R",             # randomization nulls for Figure 3b and Table S8b
+  "Fig3b_null_draws.R",             # randomization nulls for Figure 3b and Table S10b
   "Fig3b_null_draws_extra.R",       # ... the remaining drivers (run after the line above)
-  "Fig3b_sst_increment_test.R",     # does SST add to older fish? (Table S8c)
-  "Fig3_randomisation_test.R",      # slope randomizations and gear-era model (Table S8a)
+  "Fig3b_sst_increment_test.R",     # does SST add to older fish? (Table S10c)
+  "Fig3_randomisation_test.R",      # slope randomizations and gear-era model (Table S10a)
   "Fig3_manuscript_style.R"         # Figure 3 a, b
 )
 

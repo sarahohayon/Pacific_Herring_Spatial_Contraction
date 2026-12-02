@@ -1,7 +1,7 @@
 ## =============================================================================
 ## Figure 1 b, c, d
 ## b  spawning occupancy (19 historically used sections)
-## c  spawning occupancy against SSB before and after the collapse (hysteresis)
+## c  spawning occupancy against SB before and after the collapse (hysteresis)
 ## d  latitudinal extent of spawning
 ## Reads the series written by 01_data_preparation.Rmd.
 ## Run from Outputs/code:  Rscript Fig1_bcd_SoG_pipeline.R
@@ -15,7 +15,7 @@ suppressMessages({
 ALIGNED <- normalizePath("../..")   # repository root; run from Outputs/code
 DERIVED <- file.path(ALIGNED, "Outputs/derived")
 OUT     <- file.path(ALIGNED, "Figures/Main/Figure 1/SoG_sum_2026_09_15")
-dir.create(OUT, showWarnings = FALSE)
+dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 
 YEARS <- 1951:2024
 
@@ -88,32 +88,32 @@ p_occupancy <- ggplot(m1_occupancy, aes(Year, occupancy)) +
   common_panel
 
 ## ============================================================
-## Panel c - biomass-occupancy hysteresis (SSB = sum of all records)
+## Panel c - biomass-occupancy hysteresis (SB = sum of all records)
 ## ============================================================
 post_lab <- sprintf("Post-collapse (%d-%d)", break_year, max(annual$Year))
 pre_lab  <- sprintf("Pre-collapse (%d-%d)", min(annual$Year), break_year - 1)
 
 d <- annual %>%
-  transmute(Year, occupancy, SSB, SSBk = SSB/1000,
+  transmute(Year, occupancy, SB, SBk = SB/1000,
             phase = factor(if_else(Year < break_year, pre_lab, post_lab),
                            levels = c(pre_lab, post_lab))) %>%
   arrange(Year)
 
 ## statistics check (should match 03_biomass_occupancy_decoupling)
-mh <- lm(occupancy ~ scale(SSB) + phase, data = d)
+mh <- lm(occupancy ~ scale(SB) + phase, data = d)
 print(round(summary(mh)$coefficients, 4))
 pre      <- d %>% filter(phase == pre_lab)
 post_all <- d %>% filter(phase == post_lab)
-ov       <- range(pre$SSB)
-post_in  <- post_all %>% filter(SSB >= ov[1], SSB <= ov[2])
-cat(sprintf("Matched SSB: pre %.0f%% (n=%d) vs post %.0f%% (n=%d)\n",
+ov       <- range(pre$SB)
+post_in  <- post_all %>% filter(SB >= ov[1], SB <= ov[2])
+cat(sprintf("Matched SB: pre %.0f%% (n=%d) vs post %.0f%% (n=%d)\n",
             100*mean(pre$occupancy), nrow(pre), 100*mean(post_in$occupancy), nrow(post_in)))
 cat(sprintf("Occupancy: pre %.1f +/- %.1f sections (%.0f%%), post %.1f +/- %.1f (%.0f%%)\n",
             mean(pre$occupancy*N_all), sd(pre$occupancy*N_all), 100*mean(pre$occupancy),
             mean(post_all$occupancy*N_all), sd(post_all$occupancy*N_all), 100*mean(post_all$occupancy)))
-cat(sprintf("SSB: min %.0f kt (%d), max %.0f kt (%d), pre max %.0f kt, means %.0f vs %.0f kt\n",
-            min(d$SSBk), d$Year[which.min(d$SSB)], max(d$SSBk), d$Year[which.max(d$SSB)],
-            max(pre$SSBk), mean(pre$SSBk), mean(post_all$SSBk)))
+cat(sprintf("SB: min %.0f kt (%d), max %.0f kt (%d), pre max %.0f kt, means %.0f vs %.0f kt\n",
+            min(d$SBk), d$Year[which.min(d$SB)], max(d$SBk), d$Year[which.max(d$SB)],
+            max(pre$SBk), mean(pre$SBk), mean(post_all$SBk)))
 
 lev <- levels(d$phase)
 phase_fill <- setNames(c("grey85", "grey35"), lev)
@@ -121,13 +121,13 @@ phase_edge <- setNames(c("grey45", "grey15"), lev)
 
 hull_fill  <- setNames(c("grey80", "grey30"), lev)
 
-pre_hull  <- pre[chull(pre$SSBk, pre$occupancy), ]
-post_hull <- post_all[chull(post_all$SSBk, post_all$occupancy), ]
+pre_hull  <- pre[chull(pre$SBk, pre$occupancy), ]
+post_hull <- post_all[chull(post_all$SBk, post_all$occupancy), ]
 
-pd <- ggplot(d, aes(x = SSBk, y = occupancy)) +
-  geom_polygon(data = pre_hull, aes(x = SSBk, y = occupancy),
+pd <- ggplot(d, aes(x = SBk, y = occupancy)) +
+  geom_polygon(data = pre_hull, aes(x = SBk, y = occupancy),
                inherit.aes = FALSE, fill = hull_fill[[1]], alpha = 0.28) +
-  geom_polygon(data = post_hull, aes(x = SSBk, y = occupancy),
+  geom_polygon(data = post_hull, aes(x = SBk, y = occupancy),
                inherit.aes = FALSE, fill = hull_fill[[2]], alpha = 0.22) +
   geom_path(colour = "grey60", linewidth = 0.4, alpha = 0.55) +
   geom_point(aes(fill = phase, colour = phase), shape = 21, size = 3.4, stroke = 0.5) +

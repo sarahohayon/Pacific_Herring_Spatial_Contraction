@@ -1,5 +1,5 @@
 ## =============================================================================
-## Null distributions of variance explained, for Figure 3b and Table S8b
+## Null distributions of variance explained, for Figure 3b and Table S10b
 ## Each driver is fitted alone (AR(1) GAMM); its null comes from 1,000 shifts of the driver
 ## in time within collapse phase. Every draw is kept so the null can be plotted.
 ## Run from Outputs/code:  Rscript Fig3b_null_draws.R, then Fig3b_null_draws_extra.R
@@ -19,7 +19,7 @@ DRIVERS <- tribble(
   "prop_old_wt",   "Old fish removed",        "Selectivity",
   "catch_total_t", "Total catch",             "Other",
   "mean_SST",      "Mean SST",                "Other",
-  "SSB",           "Spawn biomass",           "Other")
+  "SB",           "Spawn biomass",           "Other")
 
 r2_of <- function(d, v) {
   m <- tryCatch(gamm(as.formula(sprintf("logit_occ ~ s(%s, k = 5)", v)), data = d,

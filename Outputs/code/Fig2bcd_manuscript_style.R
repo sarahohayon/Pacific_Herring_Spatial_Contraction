@@ -18,6 +18,7 @@ suppressMessages({
 ALIGNED <- normalizePath("../..")   # repository root; run from Outputs/code
 RAW     <- file.path(ALIGNED, "Raw_data")
 OUT     <- file.path(ALIGNED, "Figures/Main/Figure 2")
+dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 setup <- new.env(); sys.source("00_setup.R", envir = setup)   # biosample column names and year recode
 
 BIO_AREAS <- c(13, 14, 15, 17, 18)

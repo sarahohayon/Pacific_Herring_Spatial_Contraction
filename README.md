@@ -7,14 +7,17 @@ here, starting from the raw DFO extracts.
 ## Layout
 
 ```
+Raw_data/              input data (see Data below)
 Outputs/code/          the analysis: 00_setup.R, 01-09, and the figure scripts
 Outputs/derived/       series built by 01 and read by everything else
-Outputs/tables/        one CSV per supplementary table, plus supporting tables
-Outputs/figures/       figure panels drawn by 01-08 (Figs. 1a,e,f, 2a, 4a-d) and Figs. S1-S5
-Figures/Main/          Figures 1-4 as published, and the panels drawn by the Fig* scripts
-Raw_data/              input data (see Data below)
 run_all.R              runs the whole analysis in order
 ```
+
+The repository holds the data and the code only. Running the code creates three more
+folders, which are not tracked: `Outputs/tables/` (one CSV per supplementary table, plus
+supporting tables), `Outputs/figures/` (Figs. 1a, e, f, 2a, 4 and S1-S5) and `Figures/Main/`
+(the panels of Figs. 1b-d, 2b-d and 3). Each `.Rmd` also renders an HTML report next to it
+with its printed output.
 
 ## How to run
 
@@ -57,9 +60,7 @@ export RSTUDIO_PANDOC="/Applications/RStudio.app/Contents/Resources/app/quarto/b
 | `Fig3_randomisation_test.R` | slope randomizations and the gear-era model (**Table S10a**) |
 | `Fig3_manuscript_style.R` | Figure 3 a, b |
 
-Main-text figures are drawn as single panels and assembled into the final layout by hand;
-the assembled Figures 1-4 are in `Figures/Main/`. The HTML report next to each `.Rmd` holds
-its printed output.
+Main-text figures are drawn as single panels and assembled into the final layout by hand.
 
 ## Decisions used throughout
 
@@ -102,6 +103,10 @@ Commercial catch and TAC data, and the detailed catch series derived from them
 (`catch_decomposition.csv`), are available from DFO on request. Roe-fishery catch is also
 published by DFO on the Open Government Portal. Annual catch totals and the older-fish removal
 series used in the models are included in `Outputs/derived/annual_series.csv`.
+
+The DFO spawn index, biosample and lightstation data are published on the Government of
+Canada Open Government Portal under the Open Government Licence - Canada; the NOAA ONI and
+PDO series are in the public domain.
 
 The biosample extract is published by DFO as a CSV and stored here gzip-compressed; it has no
 usable header row, so column names are assigned from `BIO_COLS` in

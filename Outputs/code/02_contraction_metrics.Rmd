@@ -1,6 +1,6 @@
 ---
 title: "02 - Spatial contraction metrics and choice of response variable"
-subtitle: "Eleven candidate metrics, PCA, and the justification for section occupancy (Supplementary Table S6)"
+subtitle: "Eleven candidate metrics, PCA, and the justification for section occupancy (Supplementary Table S8)"
 author: "Sarah Ohayon, Jacob T. Dingwall, Amanda E. Bates"
 date: "`r Sys.Date()`"
 output:
@@ -30,7 +30,7 @@ the annual spawning distribution are computed from the same per-site annual maxi
 
 A PCA of the standardised metrics separates the two families, and the loadings on the
 dominant axis identify which metrics carry the shared contraction signal. This chunk
-produces **Supplementary Table S6**.
+produces **Supplementary Table S8**.
 
 ```{r load}
 site_year <- read_csv(file.path(DERIVED, "site_year_spawn.csv"), show_col_types = FALSE)
@@ -148,7 +148,7 @@ glimpse(metrics_all)
 
 ---
 
-## 3  PCA and correlations - Supplementary Table S6
+## 3  PCA and correlations - Supplementary Table S8
 
 ```{r pca}
 mcols <- c("occupancy","kde50_km2","kde95_km2","hull_area_km2","lat_range",
@@ -178,7 +178,7 @@ names(metric_family) <- c("occupancy","kde50_km2","kde95_km2","hull_area_km2","l
                           "mean_pairwise_km","sd_dist_km","edge_radius_km",
                           "core25","gini","moranI")
 
-tabS6 <- tibble(
+tabS8 <- tibble(
   metric       = mcols,
   Metric       = metric_labels[mcols],
   Family       = metric_family[mcols],
@@ -187,23 +187,23 @@ tabS6 <- tibble(
   r_with_occupancy = round(sapply(mcols, function(m) cor(dd[[m]], dd$occupancy)), 2)) %>%
   arrange(desc(PC1_loading)) %>% select(-metric)
 
-save_tab(tabS6, "TableS6_contraction_metric_loadings")
-kable(tabS6, caption = sprintf(
-  "Supplementary Table S6. Contraction metrics: absolute PC1 and PC2 loadings and correlation with section occupancy (n = %d years). PC1 explains %.0f%% of variance and PC2 %.0f%%.",
+save_tab(tabS8, "TableS8_contraction_metric_loadings")
+kable(tabS8, caption = sprintf(
+  "Supplementary Table S8. Contraction metrics: absolute PC1 and PC2 loadings and correlation with section occupancy (n = %d years). PC1 explains %.0f%% of variance and PC2 %.0f%%.",
   nrow(dd), 100*var_pc[1], 100*var_pc[2]))
 ```
 
 ```{r pca-note}
-occ_r <- tabS6$r_with_occupancy[tabS6$Metric == "Section occupancy"]
-ext_r <- tabS6 %>% filter(Family == "Extent", Metric != "Section occupancy") %>%
+occ_r <- tabS8$r_with_occupancy[tabS8$Metric == "Section occupancy"]
+ext_r <- tabS8 %>% filter(Family == "Extent", Metric != "Section occupancy") %>%
   pull(r_with_occupancy)
 cat(sprintf("Occupancy PC1 loading = %.2f (rank %d of %d)\n",
-            tabS6$PC1_loading[tabS6$Metric == "Section occupancy"],
-            which(tabS6$Metric == "Section occupancy"), nrow(tabS6)))
+            tabS8$PC1_loading[tabS8$Metric == "Section occupancy"],
+            which(tabS8$Metric == "Section occupancy"), nrow(tabS8)))
 cat(sprintf("Correlation of occupancy with the other extent metrics: r = %.2f to %.2f\n",
             min(ext_r), max(ext_r)))
 cat(sprintf("Correlation of occupancy with the Gini coefficient: r = %.2f\n",
-            tabS6$r_with_occupancy[tabS6$Metric == "Gini coefficient of section biomass"]))
+            tabS8$r_with_occupancy[tabS8$Metric == "Gini coefficient of section biomass"]))
 ```
 
 **Why occupancy.** It loads among the highest metrics on the dominant contraction axis, so

@@ -1,5 +1,5 @@
 ## =============================================================================
-## Null draws for the remaining drivers of Figure 3b and Table S8b (ONI, PDO and the two
+## Null draws for the remaining drivers of Figure 3b and Table S10b (ONI, PDO and the two
 ## removal metrics). Same scheme as Fig3b_null_draws.R; the draws are appended to its file.
 ## Run after Fig3b_null_draws.R.
 ## =============================================================================

@@ -16,7 +16,7 @@ suppressMessages({
 
 ALIGNED <- normalizePath("../..")   # repository root; run from Outputs/code
 OUT     <- file.path(ALIGNED, "Figures/Main/Figure 3")
-dir.create(OUT, showWarnings = FALSE)
+dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 
 font_add(family = "helvetica", regular = "/System/Library/Fonts/Helvetica.ttc")
 font_add(family = "tagbold", regular = "/System/Library/Fonts/Supplemental/Arial Bold.ttf")   # bold panel letters
@@ -170,13 +170,13 @@ p3c <- ggplot() +
 ## ============================================================
 ## d - model support (dAIC), best model at zero
 ## ============================================================
-tabS2 <- read_csv(file.path(ALIGNED, "Outputs/tables/TableS2_model_selection.csv"), show_col_types = FALSE)
+tabS4 <- read_csv(file.path(ALIGNED, "Outputs/tables/TableS4_model_selection.csv"), show_col_types = FALSE)
 lab <- c(prop_old = "Old fish", SST = "SST", ONI = "ONI", PDO = "PDO", null = "No driver")
 pretty <- function(x) {
   x <- gsub("prop_old", "Old fish", x); x <- gsub("\\*", " × ", x); x <- gsub("\\+", " + ", x)
   gsub("null", "No driver", x)
 }
-d_tab <- tabS2 %>%
+d_tab <- tabS4 %>%
   mutate(Model = pretty(Model),
          Class = recode(Class, fishing = "Old fish", climate = "Climate",
                         `fish+clim` = "Old fish + climate", interaction = "Interaction", null = "No driver"),

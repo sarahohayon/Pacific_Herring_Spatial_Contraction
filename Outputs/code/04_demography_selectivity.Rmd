@@ -360,7 +360,7 @@ rather than a change-point fit.
 
 ---
 
-## 5b  Loss of older fish or dilution by recruitment? (Tables S9, S10; Supplementary Methods)
+## 5b  Loss of older fish or dilution by recruitment? (Tables S1, S2; Supplementary Methods)
 
 A proportion of older fish can fall because older fish are lost, or because a large cohort of
 young fish arrives. The checks below use quantities that a recruitment pulse cannot move:
@@ -420,17 +420,17 @@ for (v in c("p7", "mean_age_old")) {
 
 ### Tonnage of older and younger spawners
 
-```{r ssb-at-age}
+```{r sb-at-age}
 w_share <- tf %>% filter(age >= 3, !is.na(weight_g), weight_g > 0) %>%
   mutate(age_c = pmin(age, 9)) %>%
   group_by(Year) %>% mutate(tot = sum(weight_g)) %>%
   group_by(Year, age_c) %>%
   summarise(share = sum(weight_g)/first(tot), w_kg = mean(weight_g)/1000, n = n(), .groups = "drop")
-ssb_age <- w_share %>% inner_join(annual %>% dplyr::select(Year, SSB), by = "Year") %>%
-  mutate(ssb_t = share * SSB, N = ssb_t / w_kg)
+sb_age <- w_share %>% inner_join(annual %>% dplyr::select(Year, SB), by = "Year") %>%
+  mutate(sb_t = share * SB, N = sb_t / w_kg)
 
-oy <- ssb_age %>% group_by(Year) %>%
-  summarise(old_kt = sum(ssb_t[age_c >= 5])/1000, young_kt = sum(ssb_t[age_c <= 4])/1000,
+oy <- sb_age %>% group_by(Year) %>%
+  summarise(old_kt = sum(sb_t[age_c >= 5])/1000, young_kt = sum(sb_t[age_c <= 4])/1000,
             .groups = "drop") %>% mutate(phase = ph3(Year))
 oy_tab <- oy %>% group_by(phase) %>%
   summarise(years = n(), `older (>= 5) kt` = round(mean(old_kt), 1),
@@ -452,8 +452,8 @@ survey period. Because the spawn index counts only fish that spawned in the Stra
 contains emigration and skipped spawning.
 
 ```{r cohort-mortality}
-Zt <- ssb_age %>% dplyr::select(Year, age = age_c, N, n) %>%
-  inner_join(ssb_age %>% transmute(Year = Year - 1, age = age_c - 1, N1 = N, n1 = n),
+Zt <- sb_age %>% dplyr::select(Year, age = age_c, N, n) %>%
+  inner_join(sb_age %>% transmute(Year = Year - 1, age = age_c - 1, N1 = N, n1 = n),
              by = c("Year", "age")) %>%
   filter(age <= 7, n >= 20, n1 >= 20, Year != 1987) %>%
   mutate(Z = log(N/N1), end = Year + 1,
@@ -559,14 +559,14 @@ rem_age <- catchdec %>% filter(area %in% BIO_AREAS, gear_grp %in% c("Gillnet", "
   group_by(Year, gear_grp) %>% summarise(catch_t = sum(catch_t, na.rm = TRUE), .groups = "drop") %>%
   inner_join(p_gear, by = c("Year", "gear_grp")) %>%
   group_by(Year, age_c) %>% summarise(rem_t = sum(catch_t * p_wt), .groups = "drop")
-ex_age <- ssb_age %>% dplyr::select(Year, age_c, ssb_t) %>% inner_join(rem_age, by = c("Year", "age_c")) %>%
-  mutate(U = rem_t/(rem_t + ssb_t))
+ex_age <- sb_age %>% dplyr::select(Year, age_c, sb_t) %>% inner_join(rem_age, by = c("Year", "age_c")) %>%
+  mutate(U = rem_t/(rem_t + sb_t))
 ex_year <- ex_age %>% group_by(Year) %>%
   summarise(`older removed t` = round(sum(rem_t[age_c >= 5])),
-            `U older (>= 5)`   = round(sum(rem_t[age_c >= 5])/sum(rem_t[age_c >= 5] + ssb_t[age_c >= 5]), 2),
-            `U younger (3-4)`  = round(sum(rem_t[age_c <= 4])/sum(rem_t[age_c <= 4] + ssb_t[age_c <= 4]), 2),
+            `U older (>= 5)`   = round(sum(rem_t[age_c >= 5])/sum(rem_t[age_c >= 5] + sb_t[age_c >= 5]), 2),
+            `U younger (3-4)`  = round(sum(rem_t[age_c <= 4])/sum(rem_t[age_c <= 4] + sb_t[age_c <= 4]), 2),
             `older share of catch` = round(sum(rem_t[age_c >= 5])/sum(rem_t), 2),
-            `older share of population` = round(sum((rem_t + ssb_t)[age_c >= 5])/sum(rem_t + ssb_t), 2),
+            `older share of population` = round(sum((rem_t + sb_t)[age_c >= 5])/sum(rem_t + sb_t), 2),
             .groups = "drop") %>%
   left_join(annual %>% transmute(Year, `older removed t (all gears, Fig. 3 series)` = round(old_removed_t)),
             by = "Year")
