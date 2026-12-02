@@ -63,7 +63,7 @@ vif <- sapply(seq_len(ncol(Xv)), function(i) 1/(1 - summary(lm(Xv[, i] ~ Xv[, -i
 
 pretty_names <- c(prop_old_wt   = "Proportion of old fish",
                   catch_total_t = "Total catch",
-                  SSB           = "Spawning stock biomass",
+                  SSB           = "Spawn biomass",
                   mean_SST      = "Mean SST",
                   ONI_ann       = "Oceanic Nino Index",
                   mean_PDO      = "Pacific Decadal Oscillation")
@@ -220,7 +220,7 @@ tabS5 <- bind_rows(
   alt_row("catch_total_t",    "Total catch"),
   alt_row("old_removed_t",    "Tonnage of old fish removed"),
   alt_row("old_removed_frac", "Population fraction of old fish removed"),
-  alt_row("SSB",              "Spawning stock biomass"))
+  alt_row("SSB",              "Spawn biomass"))
 save_tab(tabS5, "TableS5_alternative_drivers")
 kable(tabS5, caption = sprintf(
   "Supplementary Table S5. Alternative drivers of spawning occupancy, each fitted alone and added to the best-supported model (prop_old + SST; adj. R2 = %.2f, phi = %.2f).",

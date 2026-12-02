@@ -184,13 +184,13 @@ tabS1 <- map_dfr(k_grid, function(k) {
   mc <- matched_contrast(dk)
   pk <- dk %>% filter(phase == "Pre-collapse"); qk <- dk %>% filter(phase == "Post-collapse")
   tibble(`Surface-era scaling k`     = k,
-         `Mean pre-collapse SSB (kt)`  = round(mean(pk$SSBk)),
-         `Mean post-collapse SSB (kt)` = round(mean(qk$SSBk)),
+         `Mean pre-collapse SB (kt)`  = round(mean(pk$SSBk)),
+         `Mean post-collapse SB (kt)` = round(mean(qk$SSBk)),
          `Post/pre biomass ratio`      = round(mean(qk$SSBk)/mean(pk$SSBk), 2),
-         `SSB P`   = signif(cf["scale(SSB)","Pr(>|t|)"], 2),
+         `SB P`   = signif(cf["scale(SSB)","Pr(>|t|)"], 2),
          `Phase P` = signif(cf[grep("^phase", rownames(cf)),"Pr(>|t|)"], 2),
          `Occupancy pre (%)`               = round(100*mc$occ_pre),
-         `Occupancy post, matched SSB (%)` = round(100*mc$occ_post_matched),
+         `Occupancy post, matched SB (%)` = round(100*mc$occ_post_matched),
          `n matched post-collapse years`   = mc$n_post_matched)
 })
 
@@ -215,8 +215,8 @@ tabS7a <- occ_rules %>% group_by(rule) %>% group_modify(function(x, k) {
          `Break (95% CI)` = sprintf("after %d (%d-%d)", x$Year[bp$breakpoints], x$Year[ci[1]], x$Year[ci[3]]),
          `Occupancy pre (%)`  = round(100*mean(x$occupancy[x$phase == "Pre-collapse"])),
          `Occupancy post (%)` = round(100*mean(x$occupancy[x$phase == "Post-collapse"])),
-         `Occupancy post, matched SSB (%)` = round(100*mc$occ_post_matched),
-         `SSB P`   = signif(cf["scale(SSB)", "Pr(>|t|)"], 2),
+         `Occupancy post, matched SB (%)` = round(100*mc$occ_post_matched),
+         `SB P`   = signif(cf["scale(SSB)", "Pr(>|t|)"], 2),
          `Phase P` = signif(cf["phasePost-collapse", "Pr(>|t|)"], 2))
 }) %>% ungroup()
 save_tab(tabS7a, "TableS7_occupancy_rule_part_decoupling")
@@ -228,16 +228,16 @@ kable(tabS1, caption = paste(
   "apparent recovery. Occupancy is compared over the range of SSB observed before the collapse."))
 
 ## report what the table shows, rather than asserting non-significance
-k_sig <- tabS1$`Surface-era scaling k`[tabS1$`SSB P` < 0.05]
+k_sig <- tabS1$`Surface-era scaling k`[tabS1$`SB P` < 0.05]
 cat(sprintf("\nAcross the full range of k: SSB P = %.3f-%.2f; %s; phase P %s throughout.\n",
-            min(tabS1$`SSB P`), max(tabS1$`SSB P`),
+            min(tabS1$`SB P`), max(tabS1$`SB P`),
             if (length(k_sig)) paste0("P < 0.05 only at k = ", paste(k_sig, collapse = ", "),
                                       " (within-phase SSB effect negative)") else "never significant",
             fmt_p(max(tabS1$`Phase P`))))
 cat(sprintf("Occupancy at matched biomass: pre %d%%, post %d-%d%%.\n",
             unique(tabS1$`Occupancy pre (%)`)[1],
-            min(tabS1$`Occupancy post, matched SSB (%)`),
-            max(tabS1$`Occupancy post, matched SSB (%)`)))
+            min(tabS1$`Occupancy post, matched SB (%)`),
+            max(tabS1$`Occupancy post, matched SB (%)`)))
 ```
 
 ---
@@ -502,14 +502,14 @@ shade_layer <- geom_rect(data = shade_df,
                          aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
                          inherit.aes = FALSE, fill = "grey85", alpha = 0.45)
 
-## ---- a  Spawning stock biomass ---------------------------------------------
+## ---- a  Spawn biomass (SB) ------------------------------------------------
 p1a <- ggplot(d, aes(Year, SSBk)) +
   shade_layer +
   geom_line(linewidth = 0.9, lineend = "round") +
   geom_smooth(method = "gam", formula = y ~ s(x, k = 10), se = TRUE,
               colour = "darkblue", fill = "grey75", linewidth = 1) +
   scale_y_continuous(expand = expansion(mult = c(0.05, 0.15))) +
-  labs(x = "Year", y = "SSB (×1000 tonnes)") +
+  labs(x = "Year", y = "SB (×1000 tonnes)") +
   common_panel
 
 ## ---- e  Catch by management area, with TAC ---------------------------------

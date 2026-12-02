@@ -258,17 +258,18 @@ p3e <- ggplot() +
 ##                    occupancy destroyed); mark = observed adjusted R2, coloured by driver class
 ##     Draws: Outputs/derived/fig3b_null_draws.csv (Fig3b_null_draws.R + _extra.R)
 ## ============================================================
-CLASS_COLS <- c("Fishery" = col_old, "Climate" = col_sst, "SSB" = "#1F3B73")
+CLASS_COLS <- c("Fishery" = col_old, "Climate" = col_sst, "SB" = "#1F3B73")
 nd <- read_csv(file.path(ALIGNED, "Outputs/derived/fig3b_null_draws.csv"), show_col_types = FALSE) %>%
   mutate(driver = recode(driver,
            "Old fish removed"            = "Proportion of old fish in catch",
            "Total catch"                 = "Total catch\n(positive association)",
            "Oceanic Nino Index"          = "ONI",
            "Pacific Decadal Oscillation" = "PDO",
-           "Spawning stock biomass"      = "SSB"),
+           "Spawning stock biomass"      = "SB",
+           "Spawn biomass"               = "SB"),
          class = case_when(
            driver %in% c("Mean SST", "ONI", "PDO") ~ "Climate",
-           driver == "SSB"                         ~ "SSB",
+           driver == "SB"                          ~ "SB",
            TRUE                                    ~ "Fishery"))
 ord <- nd %>% distinct(driver, observed) %>% arrange(observed) %>% pull(driver)
 nd  <- nd %>% mutate(driver = factor(driver, levels = ord))

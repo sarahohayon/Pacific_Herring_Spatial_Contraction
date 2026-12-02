@@ -1,4 +1,4 @@
-# Biomass recovery masks collective memory loss and spatial collapse in Pacific herring
+# Biomass recovery masks spatial collapse in Pacific herring following loss of old fish
 
 Analysis code for the Strait of Georgia Pacific herring study (Ohayon, Dingwall & Bates).
 Every statistic, table and figure in the paper and its supplement is produced by the files
@@ -42,19 +42,19 @@ export RSTUDIO_PANDOC="/Applications/RStudio.app/Contents/Resources/app/quarto/b
 |---|---|
 | `00_setup.R` | paths, analysis constants, the presence rule, the test-fishery rule, themes and palettes. Read by every other file. |
 | `01_data_preparation.Rmd` | all derived series in `Outputs/derived/` |
-| `02_contraction_metrics.Rmd` | eleven contraction metrics and the PCA behind the choice of response (**Table S6**) |
-| `03_biomass_occupancy_decoupling.Rmd` | biomass-occupancy decoupling and spawning phenology (**Fig. 1a, e, f**, **Fig. S1**, **Tables S1, S7**) |
-| `04_demography_selectivity.Rmd` | fishery selectivity and age structure (**Fig. 2a**, **Fig. S3**); loss of older fish versus recruitment dilution, mortality and removals at age (**Table S10**) |
-| `05_occupancy_drivers_GAMM.Rmd` | models of spawning occupancy, robustness checks and subset refits (**Figs. S4, S5**, **Tables S2-S5, S7**) |
+| `02_contraction_metrics.Rmd` | eleven contraction metrics and the PCA behind the choice of response (**Table S8**) |
+| `03_biomass_occupancy_decoupling.Rmd` | biomass-occupancy decoupling and spawning phenology (**Fig. 1a, e, f**, **Fig. S1**, **Tables S3, S9**) |
+| `04_demography_selectivity.Rmd` | fishery selectivity and age structure (**Fig. 2a**, **Fig. S3**); loss of older fish versus recruitment dilution, mortality and removals at age (**Table S2**) |
+| `05_occupancy_drivers_GAMM.Rmd` | models of spawning occupancy, robustness checks and subset refits (**Figs. S4, S5**, **Tables S4-S7, S9**) |
 | `06_spatial_asymmetry_refuge.Rmd` | spatial collapse, historical exploitation and the Area 14 refuge (**Fig. 4**) |
 | `08_roe_gillnet_age_composition.Rmd` | age composition of the roe-gillnet catch against the test fishery (**Fig. S2**) |
 | `09_prop_old_by_area.R` | older fish in Area 14 versus the peripheral areas (Results) |
 | `Fig1_bcd_SoG_pipeline.R` | Figure 1 b, c, d |
 | `Fig2bcd_manuscript_style.R` | Figure 2 b, c, d |
 | `Fig2c_length_at_age_tests.R` | length-at-age tests quoted in the Results |
-| `Fig3b_null_draws.R`, `Fig3b_null_draws_extra.R` | randomization nulls for Figure 3b and **Table S8b** |
-| `Fig3b_sst_increment_test.R` | whether SST adds to the older-fish model (**Table S8c**) |
-| `Fig3_randomisation_test.R` | slope randomizations and the gear-era model (**Table S8a**) |
+| `Fig3b_null_draws.R`, `Fig3b_null_draws_extra.R` | randomization nulls for Figure 3b and **Table S10b** |
+| `Fig3b_sst_increment_test.R` | whether SST adds to the older-fish model (**Table S10c**) |
+| `Fig3_randomisation_test.R` | slope randomizations and the gear-era model (**Table S10a**) |
 | `Fig3_manuscript_style.R` | Figure 3 a, b |
 
 Main-text figures are drawn as single panels and assembled into the final layout by hand;
@@ -68,7 +68,7 @@ They are set at the top of `00_setup.R` and described in the Methods.
 * **Presence rule** (`keep_surveyed`): a spawn record counts as presence if it was surveyed,
   including records without a biomass estimate; records DFO classes as *Incomplete* are
   excluded, because that category first appears in the 1990s and would add presence only after
-  the collapse. Table S7 repeats the results under the two alternative rules.
+  the collapse. Table S9 repeats the results under the two alternative rules.
 * **Historically used sections** (`MIN_ACTIVE = 6`): spawn recorded in at least six years,
   giving 19 sections.
 * **Biosamples** (`MIN_FISH = 30`): a sample is used only if it holds at least 30 aged fish.

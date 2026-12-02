@@ -134,7 +134,7 @@ pd <- ggplot(d, aes(x = SSBk, y = occupancy)) +
   scale_fill_manual(values = phase_fill, name = NULL) +
   scale_colour_manual(values = phase_edge, name = NULL, guide = "none") +
   scale_x_continuous(
-    "SSB (×1000 tonnes)",
+    "SB (×1000 tonnes)",
     labels = scales::label_number(big.mark = ","),
     expand = expansion(mult = c(0.02, 0.04))
   ) +

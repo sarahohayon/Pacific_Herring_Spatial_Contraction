@@ -128,7 +128,8 @@ occ <- sy %>% group_by(Year) %>%
   summarise(n_active  = sum(spawned),
             occupancy = n_active / N_all, .groups = "drop")
 
-## annual spawning stock biomass = sum of all spawn records, as in the DFO spawn index
+## annual spawn biomass (SB) = sum of all spawn records, i.e. the raw, unscaled DFO spawn index
+## (not the model-estimated, q-scaled SSB of the stock assessment)
 ## (Grinnell et al. 2023). SSB_max = sum of per-site annual maxima, kept as a sensitivity
 ## check because multiple records per location-year were more common before the collapse.
 SSB <- spawn_all %>% group_by(Year) %>%

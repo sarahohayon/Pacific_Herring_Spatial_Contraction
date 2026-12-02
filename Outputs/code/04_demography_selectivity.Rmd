@@ -367,7 +367,7 @@ young fish arrives. The checks below use quantities that a recruitment pulse can
 the composition *within* the older fish, the tonnage and numbers at age, cohort survival
 estimated separately for each age class, and the removal rate at age.
 
-Spawning biomass at age = annual SSB (the DFO spawn index, as in Fig. 1a) × the test-fishery
+Spawn biomass at age = annual SB (the raw DFO spawn index, as in Fig. 1a) × the test-fishery
 age composition by weight (ages ≥ 3, the spawning ages). Numbers at age = that biomass ÷ the
 test-fishery mean weight at age. Test-fishery samples are defined as in `01` (seine, all months, from 1977).
 

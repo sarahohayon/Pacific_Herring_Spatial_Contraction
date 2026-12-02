@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+type: software
+title: "Code and data for: Biomass recovery masks spatial collapse in Pacific herring following loss of old fish"
+authors:
+  - family-names: Ohayon
+    given-names: Sarah
+    affiliation: "University of Victoria"
+  - family-names: Dingwall
+    given-names: Jacob T.
+    affiliation: "University of Victoria"
+  - family-names: Bates
+    given-names: Amanda E.
+    affiliation: "University of Victoria"
+repository-code: "https://github.com/sarahohayon/Pacific_Herring_Spatial_Contraction"
+keywords:
+  - Pacific herring
+  - Clupea pallasii
+  - spawning distribution
+  - size-selective fishing
+  - Strait of Georgia

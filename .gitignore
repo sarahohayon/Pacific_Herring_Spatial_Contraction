@@ -70,3 +70,6 @@ Outputs/code/*_files/
 .Rproj.user/
 .DS_Store
 Rplots.pdf
+
+# ---- Manuscript working folder (not part of the code release) ---------------
+Submission to Science/

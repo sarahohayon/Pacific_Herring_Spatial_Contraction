@@ -19,7 +19,7 @@ DRIVERS <- tribble(
   "prop_old_wt",   "Old fish removed",        "Selectivity",
   "catch_total_t", "Total catch",             "Other",
   "mean_SST",      "Mean SST",                "Other",
-  "SSB",           "Spawning stock biomass",  "Other")
+  "SSB",           "Spawn biomass",           "Other")
 
 r2_of <- function(d, v) {
   m <- tryCatch(gamm(as.formula(sprintf("logit_occ ~ s(%s, k = 5)", v)), data = d,
