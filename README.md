@@ -104,15 +104,19 @@ site is never dropped from its own history for lacking a position.
 | `SOG_TAC.csv` | total allowable catch, provided by DFO | no, available from DFO on request |
 | `sections/SectionsIntegrated.shp` | DFO herring section boundaries | yes |
 | `Biosample_Strait_of_Georgia.csv.gz` | DFO herring biosample database, Strait of Georgia, 1946-2024 (gzip-compressed; read directly) | yes |
+| `Strait of Georgia_Roe_fishery_2026_02_26.csv` | DFO Herring Roe Fishery Catch Data, Strait of Georgia, 1972-2025 (unmodified; `WP` marks catches DFO withholds for privacy) | yes, for reference; not read by the code |
 | `SOG_herring_catch_all_fishing_types*.csv` | DFO commercial catch (reduction, food and bait, roe) by season, area, fishery and gear, provided by DFO | no, available from DFO on request |
 
-Commercial catch and TAC data, and the detailed catch series derived from them
-(`catch_decomposition.csv`), are available from DFO on request. Roe-fishery catch is also
-published by DFO on the Open Government Portal. Annual catch totals and the older-fish removal
-series used in the models are included in `Outputs/derived/annual_series.csv`.
+Catch data for the historical reduction fishery (before the roe fishery) and the food-and-bait
+fishery, and total allowable catch, were obtained directly from DFO and are available from the
+department on request, as is the detailed catch series derived from them
+(`catch_decomposition.csv`). The code reads catch for all fisheries, including roe, from the
+DFO file listed as not included; the public roe-fishery file is provided for reference.
+Annual catch totals and the older-fish removal series used in the models are included in
+`Outputs/derived/annual_series.csv`.
 
-The DFO spawn index, biosample and lightstation data are published on the Government of
-Canada Open Government Portal under the Open Government Licence - Canada; the NOAA ONI and
+The DFO spawn index, biosample, roe-fishery catch and lightstation data are published on the
+Government of Canada Open Government Portal under the Open Government Licence - Canada; the NOAA ONI and
 PDO series are in the public domain.
 
 The biosample extract is published by DFO as a CSV and stored here gzip-compressed; it has no

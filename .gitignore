@@ -1,7 +1,8 @@
 # ---- DFO data available on request -------------------------------------------
-# Commercial catch (reduction, food and bait, roe) and total allowable catch were
-# provided by Fisheries and Oceans Canada and are available from DFO on request, as
-# is the detailed catch series derived from them.
+# Catch for the reduction and food-and-bait fisheries and total allowable catch were
+# obtained directly from Fisheries and Oceans Canada and are available from DFO on
+# request, as is the detailed catch series derived from them. (The public roe-fishery
+# catch file is included in Raw_data.)
 SOG_herring_catch_all_fishing_types*.csv
 Raw_data/SOG_herring_catch_all_fishing_types.csv
 Raw_data/SOG_herring_catch_all_fishing_types_2026_03_11.csv
