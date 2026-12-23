@@ -32,6 +32,9 @@ shift_within <- function(x, g) { out <- x
     out[i] <- x[i][((seq_len(n) - 1 + k) %% n) + 1] }; out }
 
 out <- pmap_dfr(list(DRIVERS$var, DRIVERS$label, DRIVERS$class), function(v, lab, cls) {
+  ## Landed value per tonne was drawn before SB when the published nulls were made (it now has its
+  ## own seed in Fig3b_null_draws_extra.R). Its shifts are drawn here to keep the same random sequence.
+  if (v == "SB") for (i in seq_len(B)) shift_within(dm$value_per_ton, dm$phase)
   obs  <- r2_of(dm, v)
   null <- map_dbl(seq_len(B), function(i) { d <- dm; d[[v]] <- shift_within(dm[[v]], dm$phase); r2_of(d, v) })
   null <- null[!is.na(null)]
