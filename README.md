@@ -29,9 +29,9 @@ cd Outputs/code && Rscript ../../run_all.R
 ```
 
 `01` runs first: it builds the derived series that everything else reads. The commercial catch
-and total allowable catch (TAC) data are not in this repository (see Data). Without them, `01`,
-the catch panels of Figures 1 and 2 (`03`, `Fig2bcd_manuscript_style.R`) and the catch-based parts
-of `04` (Figure 2a and removals at age) cannot be rerun; everything else runs from the series in
+and total allowable catch (TAC) data are not in this repository (see Data). Without them,
+`run_all.R` skips `01`, the catch panels of Figures 1 and 2 (1e, 2a) and the catch-based parts of
+`04` (catch by gear and removals at age); everything else runs from the series in
 `Outputs/derived/`.
 
 A full run takes about 15 minutes, mostly in `01` (a 100 MB biosample file) and `05` and the

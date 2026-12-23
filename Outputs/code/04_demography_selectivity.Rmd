@@ -22,14 +22,15 @@ library(mgcv); library(segmented); library(patchwork); library(knitr); library(s
 bio_src   <- read_csv(file.path(DERIVED, "biosample_annual_by_source.csv"), show_col_types = FALSE)
 test_age  <- read_csv(file.path(DERIVED, "test_fishery_age.csv"),           show_col_types = FALSE)
 len_age   <- read_csv(file.path(DERIVED, "length_at_age.csv"),              show_col_types = FALSE)
-catchdec  <- read_csv(file.path(DERIVED, "catch_decomposition.csv"),        show_col_types = FALSE)
+if (HAS_DFO_CATCH)
+  catchdec <- read_csv(file.path(DERIVED, "catch_decomposition.csv"),       show_col_types = FALSE)
 ```
 
 ---
 
 ## 1  The fishery transition: season, gear and demographic target
 
-```{r fishery-transition}
+```{r fishery-transition, eval=HAS_DFO_CATCH}
 catchdec %>%
   filter(area %in% BIO_AREAS, fishery %in% c("Reduction","Roe","Food and bait")) %>%
   group_by(fishery, gear_grp) %>%
@@ -550,7 +551,7 @@ Removals at age = catch by gear (seine, gillnet; statistical areas 13-18) × the
 weight of that gear's roe-fishery samples. Exploitation rate at age = removals at age ÷ (removals at
 age + spawning biomass at age). The TAC was introduced in 1986.
 
-```{r removals-at-age}
+```{r removals-at-age, eval=HAS_DFO_CATCH}
 p_gear <- bio_all %>%
   filter(source == "Roe Fishery", stat_area %in% BIO_AREAS, !is.na(weight_g), weight_g > 0,
          age >= 3) %>%
@@ -593,7 +594,7 @@ kable(annual %>% filter(Year %in% 1972:1983) %>% transmute(Year, `older removed 
 Panel **a** is built from `catchdec`, the same catch decomposition used above; panels b, c
 and d are drawn by `Fig2bcd_manuscript_style.R`.
 
-```{r fig2-panels, fig.width=9, fig.height=6}
+```{r fig2-panels, fig.width=9, fig.height=6, eval=HAS_DFO_CATCH}
 shade_layer <- geom_rect(data = shade_df,
                          aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
                          inherit.aes = FALSE, fill = "grey85", alpha = 0.45)

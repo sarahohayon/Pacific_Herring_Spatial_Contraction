@@ -37,6 +37,8 @@ F_BIO     <- file.path(RAW, "Biosample_Strait_of_Georgia.csv.gz")   # read direc
 F_CATCH   <- file.path(RAW, "SOG_herring_catch_all_fishing_types.csv")
 F_CATCH2  <- file.path(RAW, "SOG_herring_catch_all_fishing_types_2026_03_11.csv")
 F_TAC     <- file.path(RAW, "SOG_TAC.csv")
+## The catch and TAC files come from DFO on request. Without them the catch-based parts are skipped.
+HAS_DFO_CATCH <- all(file.exists(F_CATCH, F_CATCH2, F_TAC))
 F_SST     <- file.path(RAW, "Lighthouse_Stations_SST_Combined.csv")
 F_ONI     <- file.path(RAW, "ONI_index_1950_2025.csv")
 F_PDO     <- file.path(RAW, "PDO_1854_2025.csv")

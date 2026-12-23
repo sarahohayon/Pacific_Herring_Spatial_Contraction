@@ -86,6 +86,7 @@ Biosample_sog <- read_csv(setup$F_BIO, show_col_types = FALSE,
 ## ============================================================
 ## a - catch by fishery / season / gear (unchanged, alignment only)
 ## ============================================================
+if (setup$HAS_DFO_CATCH) {   # DFO catch and TAC files, on request (see README)
 SOG_herring_catch_all_fishing_types <- read.csv(file.path(RAW, "SOG_herring_catch_all_fishing_types.csv")) %>%
   mutate(Season = as.numeric(Season), New_Year = floor(Season / 10) + 1)
 SOG_tac <- read.csv(file.path(RAW, "SOG_TAC.csv")) %>% dplyr::select(TAC_metric_tons, New_Year)
@@ -123,6 +124,7 @@ p_fishery <- ggplot(df_fs, aes(x = New_Year, y = sum_catch, fill = cat)) +
                        legend.justification = c(1, 1), legend.text = element_text(size = 12),
                        legend.title = element_text(size = 13), legend.background = element_blank(),
                        legend.key = element_blank())
+} else p_fishery <- ggplot(shade_df) + common_panel   # empty panel, for alignment only
 
 ## ============================================================
 ## b - proportion old fish (age >= 5) by source
@@ -336,7 +338,7 @@ p_age5 <- ggplot(sog_age, aes(Year, prop_age5)) +
 FIGDATA <- file.path(ALIGNED, "Outputs/figure_data"); dir.create(FIGDATA, recursive = TRUE, showWarnings = FALSE)
 save_figdata <- function(x, name)
   readr::write_csv(mutate(ungroup(x), across(where(is.array), as.vector)), file.path(FIGDATA, paste0(name, ".csv")))
-save_figdata(df_fs %>% filter(New_Year <= 2025) %>% transmute(Year = New_Year, cat, catch_t = sum_catch) %>%
+if (setup$HAS_DFO_CATCH) save_figdata(df_fs %>% filter(New_Year <= 2025) %>% transmute(Year = New_Year, cat, catch_t = sum_catch) %>%
                tidyr::pivot_wider(names_from = cat, values_from = catch_t) %>%
                left_join(SOG_tac %>% transmute(Year = New_Year, TAC_t = TAC_metric_tons), by = "Year"),
              "Fig2A_catch_by_fishery")
@@ -350,7 +352,7 @@ save_figdata(sog_age %>% transmute(Year, n_fish_aged = n_fish, n_age5plus = n_ag
 
 ## ---- align + save b, c, d ----
 plots_aligned <- align_patches(p_fishery, p_propold, p_length, p_age5)
-ggsave(file.path(OUT, "Fig2a_catch_by_fishery_gear.pdf"), plot = plots_aligned[[1]], width = 9, height = 6)
+if (setup$HAS_DFO_CATCH) ggsave(file.path(OUT, "Fig2a_catch_by_fishery_gear.pdf"), plot = plots_aligned[[1]], width = 9, height = 6)
 ggsave(file.path(OUT, "Fig2b_propold_by_source.pdf"),   plot = plots_aligned[[2]], width = 9, height = 6)
 ggsave(file.path(OUT, "Fig2c_length_at_age.pdf"),       plot = plots_aligned[[3]], width = 9, height = 6)
 ggsave(file.path(OUT, "Fig2d_propold_testfishery.pdf"), plot = plots_aligned[[4]], width = 9, height = 6)

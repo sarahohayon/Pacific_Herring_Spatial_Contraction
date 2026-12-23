@@ -470,7 +470,8 @@ figure and the statistics above can never diverge (panels b, c and d are drawn b
 this chapter: the sum of all spawn records (the DFO spawn index; §1 of chapter 01).
 
 ```{r fig1-data}
-## Catch by management area, with the TAC overlaid.
+## Catch by management area, with the TAC overlaid (needs the DFO catch and TAC files).
+if (HAS_DFO_CATCH) {
 catch_area <- read_csv(file.path(DERIVED, "catch_decomposition.csv"), show_col_types = FALSE) %>%
   group_by(Year, area) %>%
   summarise(catch_kt = sum(catch_t, na.rm = TRUE)/1000, .groups = "drop") %>%
@@ -483,6 +484,7 @@ tac <- read_csv(F_TAC, show_col_types = FALSE) %>%
   rename_with(trimws) %>%
   transmute(Year = as.numeric(New_Year), TAC_kt = as.numeric(TAC_metric_tons)/1000) %>%
   filter(!is.na(Year), Year %in% 1951:2025)
+}
 
 ## Landed value: nominal and deflated to constant 2024 CAD.
 value_two <- read_excel(F_VALUE, sheet = 1) %>%
@@ -494,9 +496,10 @@ value_two <- read_excel(F_VALUE, sheet = 1) %>%
   group_by(Year) %>% summarise(across(everything(), ~mean(.x, na.rm = TRUE)), .groups = "drop") %>%
   mutate(across(c(Nominal, Real2024), ~ifelse(is.nan(.x) | .x <= 0, NA_real_, .x)))
 
-cat(sprintf("Fig 1 inputs | SB %d-%d | catch areas %d | TAC %d yr | value %d yr\n",
-            min(d$Year), max(d$Year), n_distinct(catch_area$area_f),
-            nrow(tac), sum(!is.na(value_two$Real2024))))
+cat(sprintf("Fig 1 inputs | SB %d-%d | value %d yr\n",
+            min(d$Year), max(d$Year), sum(!is.na(value_two$Real2024))))
+if (HAS_DFO_CATCH) cat(sprintf("             | catch areas %d | TAC %d yr\n",
+                               n_distinct(catch_area$area_f), nrow(tac)))
 ```
 
 ```{r fig1-panels, fig.width=9, fig.height=15}
@@ -520,6 +523,7 @@ p1a <- ggplot(sb_index, aes(Year, SBk)) +
   common_panel
 
 ## ---- e  Catch by management area, with TAC ---------------------------------
+if (HAS_DFO_CATCH) {
 p1e <- ggplot(catch_area, aes(Year, catch_kt, fill = area_f)) +
   shade_layer + band_closure() +
   geom_area(colour = NA) +
@@ -530,6 +534,7 @@ p1e <- ggplot(catch_area, aes(Year, catch_kt, fill = area_f)) +
   labs(x = "Year", y = "Catch (×1000 tonnes)") +
   common_panel_legend(pos = c(0.99, 0.99), just = c(1, 1)) +
   guides(fill = guide_legend(nrow = 3))
+}
 
 ## ---- f  Landed value per tonne ---------------------------------------------
 p1f <- ggplot(value_two, aes(Year)) +
@@ -546,16 +551,16 @@ p1f <- ggplot(value_two, aes(Year)) +
 
 save_figdata(sb_index %>% rename(SB_kt = SBk), "Fig1A_annual")
 save_figdata(layer_data(p1a, 3) %>% transmute(Year = x, fit_kt = y, lo95_kt = ymin, hi95_kt = ymax), "Fig1A_smooth")
-save_figdata(catch_area %>% select(Year, management_area = area_f, catch_kt) %>%
+if (HAS_DFO_CATCH) save_figdata(catch_area %>% select(Year, management_area = area_f, catch_kt) %>%
                pivot_wider(names_from = management_area, values_from = catch_kt, names_prefix = "area_") %>%
                left_join(tac, by = "Year"), "Fig1E_catch_by_area")
 save_figdata(value_two %>% filter(Year >= 1951) %>%
                rename(nominal_CAD_per_tonne = Nominal, real_2024CAD_per_tonne = Real2024), "Fig1F_value_per_tonne")
-for (nm in c("a","e","f")) {
+for (nm in c("a", if (HAS_DFO_CATCH) "e", "f")) {
   save_fig(get(paste0("p1", nm)), paste0("Fig1", nm, "_",
     c(a="SB", e="catch_by_area", f="value_per_tonne")[[nm]]))
 }
-p1a / p1e / p1f
+if (HAS_DFO_CATCH) p1a / p1e / p1f else p1a / p1f
 ```
 
 ---
