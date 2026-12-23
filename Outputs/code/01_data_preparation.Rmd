@@ -564,7 +564,8 @@ area_exploit <- catch_pre %>% inner_join(spawn_pre, by = "StatisticalArea") %>%
          exploit_s = as.numeric(scale(exploit)))
 
 area_exploit %>% mutate(across(where(is.numeric), ~round(., 3))) %>% print()
-write_csv(area_exploit, file.path(DERIVED, "area_exploitation.csv"))
+## The catch totals by area are DFO data available on request, so only the rates are saved.
+write_csv(area_exploit %>% select(StatisticalArea, exploit, exploit_s), file.path(DERIVED, "area_exploitation.csv"))
 ```
 
 ---
