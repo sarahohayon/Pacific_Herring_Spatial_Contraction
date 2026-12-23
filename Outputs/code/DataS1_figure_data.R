@@ -38,7 +38,7 @@ sheets <- list(
   c("4C",        "Fig4C_areas",   "Relative exploitation rate and proportion of historical sites lost, by management area"),
   c("4C curve",  "Fig4C_curve",   "Logistic fit in 4C with 95% CI"),
   c("4D",        "Fig4D_bins",    "Binned site occupancy against the proportion of older fish, by management area; all test-fishery samples"),
-  c("4D curves", "Fig4D_curves",  "Marginal mixed-model fits in 4D with 95% CI"),
+  c("4D curves", "Fig4D_curves",  "Marginal mixed-model fits in 4D with 95% CI (8,255 site-years; interaction P = 0.004)"),
   c("S1",        "FigS1_spawn_events", "Start day and SB (tonnes) of each spawning event; 0 = no biomass estimate"),
   c("S2",        "FigS2_age_composition", "Age composition of the test fishery and the roe-gillnet catch"),
   c("S3",        "FigS3_age_structure", "Annual test-fishery age structure, segmented fits (_fit), and mean age by phase"),

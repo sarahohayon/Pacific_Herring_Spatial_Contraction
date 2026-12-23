@@ -214,7 +214,8 @@ they are directly comparable with observed proportions.
 
 Figure 4D is drawn from every test-fishery sample (all gears, from 1975; 8,255 site-years), whereas
 the model reported in the text (`m_int`, above) uses seine samples from 1977 (8,066 site-years). The
-two agree in direction and significance; both sets of estimates are printed below.
+two agree in direction and significance; both sets of estimates are printed below. The P value printed
+in the panel is that of the plotted model (`m_fig`); the text reports that of `m_int`.
 
 ```{r marginal, fig.width=8, fig.height=5}
 d_fig <- read_csv(file.path(DERIVED, "site_occupancy_dataset_fig4d.csv"), show_col_types = FALSE) %>%
@@ -225,9 +226,10 @@ d_fig <- read_csv(file.path(DERIVED, "site_occupancy_dataset_fig4d.csv"), show_c
                          levels = c("periphery","core")))
 m_fig <- update(m_int, data = d_fig)
 b_fig <- fixef(m_fig)
+p_fig <- summary(m_fig)$coefficients["prop_old_s:at2core", "Pr(>|z|)"]
 cat(sprintf("Fig. 4D model: %d site-years | periphery %+.2f | core (Area 14) %+.2f | interaction P %s\n",
             nrow(d_fig), b_fig["prop_old_s"], b_fig["prop_old_s"] + b_fig["prop_old_s:at2core"],
-            fmt_p(summary(m_fig)$coefficients["prop_old_s:at2core", "Pr(>|z|)"])))
+            fmt_p(p_fig)))
 
 gr <- map_dfr(c("periphery","core"), function(a) {
   s <- d_fig %>% filter(at2 == a)
@@ -281,9 +283,9 @@ p_occ <- ggplot() +
   ## the bins are counts of site-years, so the size key says so
   scale_size_area(name = "Site-years", max_size = 9, breaks = c(50, 200, 500)) +
   ## top-left: the size key holds the bottom-right corner
-  ## P value of the reported model (m_int, 8,066 site-years), as quoted in the Results
+  ## P value of the plotted model (m_fig, 8,255 site-years); the Results quote the model from 1977 (m_int)
   annotate("text", x = -Inf, y = Inf, hjust = -0.07, vjust = 1.6, size = 7,
-           fontface = "bold", label = sprintf("Interaction P %s", fmt_p(p_int))) +
+           fontface = "bold", label = sprintf("Interaction P %s", fmt_p(p_fig))) +
   coord_cartesian(ylim = c(0, 0.5)) +
   labs(x = "Proportion of old fish (age ≥ 5)", y = "P(site occupied)",
        title = "Effect of old fish on site occupancy") +
