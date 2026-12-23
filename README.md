@@ -17,7 +17,7 @@ run_all.R              runs the whole analysis in order
 
 The repository holds the data and the code only. Running the code creates four more
 folders, which are not tracked: `Outputs/figure_data/` (the values plotted in each panel, and
-`Data S1.xlsx`, which collects them), `Outputs/tables/` (one CSV per supplementary table, plus
+`Data S1.xlsx`, which collects all but the fitted curves), `Outputs/tables/` (one CSV per supplementary table, plus
 supporting tables), `Outputs/figures/` (Figs. 1a, e, f, 4 and S1-S5) and `Figures/Main/`
 (the panels of Figs. 1b-d, 2 and 3). Each `.Rmd` also renders an HTML report next to it
 with its printed output.
@@ -63,7 +63,7 @@ export RSTUDIO_PANDOC="/Applications/RStudio.app/Contents/Resources/app/quarto/b
 | `Fig3_randomisation_test.R` | slope randomizations and the gear-era model (**Table S10a**) |
 | `Fig3_manuscript_style.R` | Figure 3 a, b and the within-era tests (Results, **Table S1**) |
 | `FigS1_legend_side.R`, `FigS2_manuscript_style.R` | Figures S1 and S2 as published |
-| `DataS1_figure_data.R` | Data S1: the values plotted in every figure panel |
+| `DataS1_figure_data.R` | Data S1: the data points, bars and test results in every figure panel |
 
 Main-text figures are drawn as single panels and assembled into the final layout by hand.
 

@@ -27,7 +27,7 @@ scripts <- c(
   "Fig3_manuscript_style.R",        # Figure 3 a, b
   "FigS1_legend_side.R",            # Figure S1, legend at the side
   "FigS2_manuscript_style.R",       # Figure S2, main-text style
-  "DataS1_figure_data.R"            # Data S1: the values plotted in every figure panel
+  "DataS1_figure_data.R"            # Data S1: the data underlying every figure panel
 )
 
 for (f in reports) {
