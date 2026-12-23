@@ -33,7 +33,7 @@ sheets <- list(
   c("4A",        "Fig4A_sites",   "Mapped spawning sites: position, years with spawn and mean annual SB (tonnes) in each period"),
   c("4B",        "Fig4B_change",  "Percent change in occupied sites and SB between periods, by management area"),
   c("4C",        "Fig4C_areas",   "Relative exploitation rate and proportion of historical sites lost, by management area"),
-  c("4D",        "Fig4D_bins",    "Binned site occupancy against the proportion of older fish, by management area; all test-fishery samples (8,255 site-years; the model fitted to them gives interaction P = 0.004)"),
+  c("4D",        "Fig4D_bins",    "Binned site occupancy against the proportion of older fish, by management area; 8,066 site-years, 1977-2024 (one Area 18 bin, 0.58, lies above the top of the axis)"),
   c("S1",        "FigS1_spawn_events", "Start day and SB (tonnes) of each spawning event; 0 = no biomass estimate"),
   c("S2",        "FigS2_age_composition", "Age composition of the test fishery and the roe-gillnet catch"),
   c("S3",        "FigS3_age_structure", "Annual test-fishery age structure, segmented fits (_fit), and mean age by phase"),

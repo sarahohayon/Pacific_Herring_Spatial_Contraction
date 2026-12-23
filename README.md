@@ -81,12 +81,9 @@ They are set at the top of `00_setup.R` and described in the Methods.
 * **Older fish** (`OLD_AGE = 5`): age 5 and older.
 * **Test fishery** (`keep_tf`): all months, seine sets, from 1977. The 1975 samples were
   collected in February only, and there are no samples for 1976.
-* **Test-fishery samples drawn in the figures.** Three panels show a wider or narrower set of
-  test-fishery samples than the rule above: Fig. 2C (all samples, including 1975),
-  Fig. 2D (seine, March-May) and Fig. 4D (all samples from 1975; 8,255 site-years). All reported
-  statistics, tables and supplementary figures use the rule above. The interaction P value printed
-  in Fig. 4D (P = 0.004) is that of the model fitted to the samples drawn; the text reports the
-  model from 1977 (8,066 site-years, P < 0.001).
+* **Test-fishery samples drawn in the figures.** Two panels show a different set of test-fishery
+  samples from the rule above: Fig. 2C (all samples, including 1975) and Fig. 2D (seine,
+  March-May). All reported statistics, tables and other figures use the rule above.
 * **Collapse boundary** (`BREAK_YEAR = 1984`): the year of the largest single-year decline in
   occupancy.
 * **Map rule** (in `06`): the two-period maps show sites used in at least 2 years of any

@@ -36,7 +36,6 @@ Four DFO datasets and three climate indices are used, as described in Methods
 | `biosample_annual_by_source.csv` | annual age composition by sampling source and gear | 04 |
 | `catch_decomposition.csv` | catch by year × fishery × season × gear × area | 04 |
 | `site_occupancy_dataset.csv` | site × year presence/absence with predictors | 06 |
-| `site_occupancy_dataset_fig4d.csv` | the same with every test-fishery sample from 1975, for the points and curves of Fig. 4D | 06 |
 | `area_exploitation.csv` | area-level historical exploitation rate, 1951-1983 | 06 |
 
 ---
@@ -307,14 +306,6 @@ test_age_area <- bio %>%
   summarise(n_fish = n(), prop_old = mean(age >= OLD_AGE), .groups = "drop") %>%
   filter(n_fish >= MIN_FISH)
 write_csv(test_age_area, file.path(DERIVED, "test_fishery_age_by_area.csv"))
-
-## Same table from every test-fishery sample (all gears, from 1975). Used only for the points and
-## curves drawn in Fig. 4D; the reported models use test_age_area.
-test_age_area_all <- bio %>%
-  filter(source == "Test Fishery", stat_area %in% BIO_AREAS, !is.na(age), age >= 1) %>%
-  group_by(Year, stat_area) %>%
-  summarise(n_fish = n(), prop_old = mean(age >= OLD_AGE), .groups = "drop") %>%
-  filter(n_fish >= MIN_FISH)
 ```
 
 ### 2c  Length-at-age
@@ -533,8 +524,8 @@ cat(sprintf("Occupancy matrix before predictors: %s site-years at %d sites (%.1f
 
 ## predictors: area-year test-fishery prop_old, plus annual climate.
 ## The inner join drops area-years without an adequate biological sample.
-add_predictors <- function(age_area) site_grid %>%
-  inner_join(age_area %>% select(Year, stat_area, prop_old),
+site_occ <- site_grid %>%
+  inner_join(test_age_area %>% select(Year, stat_area, prop_old),
              by = c("Year", "StatisticalArea" = "stat_area")) %>%
   left_join(mean_SST_ts, by = "Year") %>%
   left_join(oni,         by = "Year") %>%
@@ -542,14 +533,12 @@ add_predictors <- function(age_area) site_grid %>%
          prop_old_s = as.numeric(scale(prop_old)),
          SST_s      = as.numeric(scale(mean_SST)),
          ONI_s      = as.numeric(scale(ONI_ann)))
-site_occ <- add_predictors(test_age_area)
 
 cat(sprintf("Site-level dataset: %s site-years at %d sites, %d-%d\n",
             format(nrow(site_occ), big.mark = ","),
             n_distinct(site_occ$LocationCode),
             min(site_occ$Year), max(site_occ$Year)))
 write_csv(site_occ, file.path(DERIVED, "site_occupancy_dataset.csv"))
-write_csv(add_predictors(test_age_area_all), file.path(DERIVED, "site_occupancy_dataset_fig4d.csv"))   # Fig. 4D only
 ```
 
 ---
