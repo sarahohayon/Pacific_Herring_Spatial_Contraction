@@ -1,7 +1,7 @@
 ---
 title: "02 - Spatial contraction metrics and choice of response variable"
 subtitle: "Eleven candidate metrics, PCA, and the justification for section occupancy (Supplementary Table S8)"
-author: "Sarah Ohayon, Jacob T. Dingwall, Amanda E. Bates"
+author: "Sarah Ohayon, Jacob T. Dingwall, Jaclyn S. Cleary, Amanda E. Bates"
 date: "`r Sys.Date()`"
 output:
   html_document:

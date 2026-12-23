@@ -2,9 +2,9 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24735346.svg)](https://doi.org/10.5281/zenodo.24735346)
 
-Analysis code for the Strait of Georgia Pacific herring study (Ohayon, Dingwall & Bates).
+Analysis code for the Strait of Georgia Pacific herring study (Ohayon, Dingwall, Cleary & Bates).
 Every statistic, table and figure in the paper and its supplement is produced by the files
-here, starting from the raw DFO extracts. 
+here, starting from the raw DFO extracts (the catch and TAC extracts are not public; see Data).
 
 ## Layout
 
@@ -15,10 +15,11 @@ Outputs/derived/       series built by 01 and read by everything else
 run_all.R              runs the whole analysis in order
 ```
 
-The repository holds the data and the code only. Running the code creates three more
-folders, which are not tracked: `Outputs/tables/` (one CSV per supplementary table, plus
-supporting tables), `Outputs/figures/` (Figs. 1a, e, f, 2a, 4 and S1-S5) and `Figures/Main/`
-(the panels of Figs. 1b-d, 2b-d and 3). Each `.Rmd` also renders an HTML report next to it
+The repository holds the data and the code only. Running the code creates four more
+folders, which are not tracked: `Outputs/figure_data/` (the values plotted in each panel, and
+`Data S1.xlsx`, which collects them), `Outputs/tables/` (one CSV per supplementary table, plus
+supporting tables), `Outputs/figures/` (Figs. 1a, e, f, 4 and S1-S5) and `Figures/Main/`
+(the panels of Figs. 1b-d, 2 and 3). Each `.Rmd` also renders an HTML report next to it
 with its printed output.
 
 ## How to run
@@ -49,18 +50,20 @@ export RSTUDIO_PANDOC="/Applications/RStudio.app/Contents/Resources/app/quarto/b
 | `01_data_preparation.Rmd` | all derived series in `Outputs/derived/` |
 | `02_contraction_metrics.Rmd` | eleven contraction metrics and the PCA behind the choice of response (**Table S8**) |
 | `03_biomass_occupancy_decoupling.Rmd` | biomass-occupancy decoupling and spawning phenology (**Fig. 1a, e, f**, **Fig. S1**, **Tables S3, S9**) |
-| `04_demography_selectivity.Rmd` | fishery selectivity and age structure (**Fig. 2a**, **Fig. S3**); loss of older fish versus recruitment dilution, mortality and removals at age (**Table S2**) |
+| `04_demography_selectivity.Rmd` | fishery selectivity and age structure (**Fig. S3**); loss of older fish versus recruitment dilution, mortality and removals at age (**Table S2**) |
 | `05_occupancy_drivers_GAMM.Rmd` | models of spawning occupancy, robustness checks and subset refits (**Figs. S4, S5**, **Tables S4-S7, S9**) |
-| `06_spatial_asymmetry_refuge.Rmd` | spatial collapse, historical exploitation and the Area 14 refuge (**Fig. 4**) |
+| `06_spatial_asymmetry_refuge.Rmd` | spatial collapse, historical exploitation and the Area 14 core (**Fig. 4**) |
 | `08_roe_gillnet_age_composition.Rmd` | age composition of the roe-gillnet catch against the test fishery (**Fig. S2**) |
 | `09_prop_old_by_area.R` | older fish in Area 14 versus the peripheral areas (Results) |
 | `Fig1_bcd_SoG_pipeline.R` | Figure 1 b, c, d |
-| `Fig2bcd_manuscript_style.R` | Figure 2 b, c, d |
+| `Fig2bcd_manuscript_style.R` | Figure 2 a, b, c, d |
 | `Fig2c_length_at_age_tests.R` | length-at-age tests quoted in the Results |
 | `Fig3b_null_draws.R`, `Fig3b_null_draws_extra.R` | randomization nulls for Figure 3b and **Table S10b** |
 | `Fig3b_sst_increment_test.R` | whether SST adds to the older-fish model (**Table S10c**) |
 | `Fig3_randomisation_test.R` | slope randomizations and the gear-era model (**Table S10a**) |
-| `Fig3_manuscript_style.R` | Figure 3 a, b |
+| `Fig3_manuscript_style.R` | Figure 3 a, b and the within-era tests (Results, **Table S1**) |
+| `FigS1_legend_side.R`, `FigS2_manuscript_style.R` | Figures S1 and S2 as published |
+| `DataS1_figure_data.R` | Data S1: the values plotted in every figure panel |
 
 Main-text figures are drawn as single panels and assembled into the final layout by hand.
 
@@ -78,6 +81,12 @@ They are set at the top of `00_setup.R` and described in the Methods.
 * **Older fish** (`OLD_AGE = 5`): age 5 and older.
 * **Test fishery** (`keep_tf`): all months, seine sets, from 1977. The 1975 samples were
   collected in February only, and there are no samples for 1976.
+* **Test-fishery samples drawn in the figures.** Three panels show a wider or narrower set of
+  test-fishery samples than the rule above: Fig. 2C (all samples, including 1975),
+  Fig. 2D (seine, March-May) and Fig. 4D (all samples from 1975; 8,255 site-years). All reported
+  statistics, tables and supplementary figures use the rule above. The interaction P value printed
+  in Fig. 4D is that of the reported model (8,066 site-years); the model fitted to the samples
+  drawn gives P = 0.004.
 * **Collapse boundary** (`BREAK_YEAR = 1984`): the year of the largest single-year decline in
   occupancy.
 * **Map rule** (in `06`): the two-period maps show sites used in at least 2 years of any
@@ -118,4 +127,4 @@ usable header row, so column names are assigned from `BIO_COLS` in
 
 R 4.5 or later, with tidyverse, mgcv, nlme, lme4, segmented, strucchange, sf, adehabitatHR,
 spdep, geosphere, ineq, rnaturalearth (and rnaturalearthhires), gratia, patchwork, ggrepel,
-showtext, scales, knitr and rmarkdown.
+showtext, scales, openxlsx, knitr and rmarkdown.

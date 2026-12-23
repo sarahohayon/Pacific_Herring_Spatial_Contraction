@@ -1,7 +1,7 @@
 ---
-title: "06 - Peripheral collapse and the Area 14 refuge"
+title: "06 - Peripheral collapse and the Area 14 core"
 subtitle: "Results 2.4: per-area change, historical exploitation and permanent site loss, site-level occupancy models"
-author: "Sarah Ohayon, Jacob T. Dingwall, Amanda E. Bates"
+author: "Sarah Ohayon, Jacob T. Dingwall, Jaclyn S. Cleary, Amanda E. Bates"
 date: "`r Sys.Date()`"
 output:
   html_document:
@@ -143,21 +143,21 @@ kable(area_loss %>% mutate(across(where(is.numeric), ~round(., 3))),
 
 ---
 
-## 3  Old fish and site occupancy: refuge versus periphery
+## 3  Old fish and site occupancy: core versus periphery
 
 Across 1977-2024, the years with test-fishery age data, the probability that a known
 site is occupied is modelled as a function of the proportion of old fish in that area-year.
 Site identity is a random intercept; **area × year** is a crossed random intercept, which is
 necessary because occupancy and age structure share a common temporal trend within the
-refuge that a single shared year effect could not remove.
+core that a single shared year effect could not remove.
 
 ```{r glmm}
 d <- site_occ %>%
   mutate(site   = factor(paste(StatisticalArea, LocationCode, sep = "_")),
          Year_f = factor(Year),
          area_str = factor(StatisticalArea),
-         at2    = factor(if_else(StatisticalArea == 14, "refuge", "periphery"),
-                         levels = c("periphery","refuge")))
+         at2    = factor(if_else(StatisticalArea == 14, "core", "periphery"),
+                         levels = c("periphery","core")))
 
 cat(sprintf("%s site-years at %d sites in %d areas, %d-%d\n",
             format(nrow(d), big.mark = ","), n_distinct(d$site), n_distinct(d$area_str),
@@ -172,19 +172,19 @@ m_add <- glmer(occupied ~ prop_old_s + at2 + SST_s + ONI_s + (1|site) + (1|area_
 
 print(round(summary(m_int)$coefficients, 4))
 lrt <- anova(m_add, m_int)
-p_int <- summary(m_int)$coefficients["prop_old_s:at2refuge", "Pr(>|z|)"]
+p_int <- summary(m_int)$coefficients["prop_old_s:at2core", "Pr(>|z|)"]
 cat(sprintf("\nInteraction prop_old x area type: P %s (LRT chi2 = %.2f, df = %d, P %s; dAIC = %.1f)\n",
             fmt_p(p_int), lrt$Chisq[2], lrt$Df[2], fmt_p(lrt$`Pr(>Chisq)`[2]),
             AIC(m_add) - AIC(m_int)))
 
 b <- fixef(m_int)
-cat(sprintf("Slope of prop_old on logit P(occupied): periphery %+.2f | refuge (Area 14) %+.2f\n",
-            b["prop_old_s"], b["prop_old_s"] + b["prop_old_s:at2refuge"]))
+cat(sprintf("Slope of prop_old on logit P(occupied): periphery %+.2f | core (Area 14) %+.2f\n",
+            b["prop_old_s"], b["prop_old_s"] + b["prop_old_s:at2core"]))
 ```
 
 ### Per-area models
 
-The refuge-periphery contrast is not imposed by the classification: each area is modelled
+The core-periphery contrast is not imposed by the classification: each area is modelled
 independently, with year as a crossed random intercept.
 
 ```{r per-area}
@@ -212,35 +212,51 @@ kable(per_area, caption = "Per-area site-occupancy models: effect of the proport
 Fitted curves are population-averaged, integrated over the random-effect distribution, so
 they are directly comparable with observed proportions.
 
+Figure 4D is drawn from every test-fishery sample (all gears, from 1975; 8,255 site-years), whereas
+the model reported in the text (`m_int`, above) uses seine samples from 1977 (8,066 site-years). The
+two agree in direction and significance; both sets of estimates are printed below.
+
 ```{r marginal, fig.width=8, fig.height=5}
-gr <- map_dfr(c("periphery","refuge"), function(a) {
-  s <- d %>% filter(at2 == a)
+d_fig <- read_csv(file.path(DERIVED, "site_occupancy_dataset_fig4d.csv"), show_col_types = FALSE) %>%
+  mutate(site   = factor(paste(StatisticalArea, LocationCode, sep = "_")),
+         Year_f = factor(Year),
+         area_str = factor(StatisticalArea),
+         at2    = factor(if_else(StatisticalArea == 14, "core", "periphery"),
+                         levels = c("periphery","core")))
+m_fig <- update(m_int, data = d_fig)
+b_fig <- fixef(m_fig)
+cat(sprintf("Fig. 4D model: %d site-years | periphery %+.2f | core (Area 14) %+.2f | interaction P %s\n",
+            nrow(d_fig), b_fig["prop_old_s"], b_fig["prop_old_s"] + b_fig["prop_old_s:at2core"],
+            fmt_p(summary(m_fig)$coefficients["prop_old_s:at2core", "Pr(>|z|)"])))
+
+gr <- map_dfr(c("periphery","core"), function(a) {
+  s <- d_fig %>% filter(at2 == a)
   tibble(prop_old_s = seq(min(s$prop_old_s), max(s$prop_old_s), length.out = 100),
          at2 = a, SST_s = 0, ONI_s = 0)
-}) %>% mutate(at2 = factor(at2, levels = c("periphery","refuge")))
+}) %>% mutate(at2 = factor(at2, levels = c("periphery","core")))
 
 mm  <- model.matrix(~ prop_old_s * at2 + SST_s + ONI_s, gr)
-eta <- as.numeric(mm %*% fixef(m_int))
-se  <- sqrt(rowSums((mm %*% as.matrix(vcov(m_int))) * mm))
+eta <- as.numeric(mm %*% fixef(m_fig))
+se  <- sqrt(rowSums((mm %*% as.matrix(vcov(m_fig))) * mm))
 
-vc     <- as.data.frame(VarCorr(m_int))
+vc     <- as.data.frame(VarCorr(m_fig))
 sigRE  <- sqrt(sum(vc$vcov))
 set.seed(1); rd <- rnorm(4000, 0, sigRE)
 marg   <- function(e) mean(plogis(e + rd))
 
-gr <- gr %>% mutate(prop_old = prop_old_s * sd(d$prop_old) + mean(d$prop_old),
+gr <- gr %>% mutate(prop_old = prop_old_s * sd(d_fig$prop_old) + mean(d_fig$prop_old),
                     fit = sapply(eta, marg),
                     lo  = sapply(eta - 1.96*se, marg),
                     hi  = sapply(eta + 1.96*se, marg),
-                    curve = if_else(at2 == "refuge", "Refuge (14)",
+                    curve = if_else(at2 == "core", "Core (14)",
                                     "Periphery (13, 15, 17, 18)"))
 
-bins <- d %>% mutate(b = cut(prop_old, breaks = seq(0, 0.65, 0.05), include.lowest = TRUE)) %>%
+bins <- d_fig %>% mutate(b = cut(prop_old, breaks = seq(0, 0.65, 0.05), include.lowest = TRUE)) %>%
   group_by(area_str, b) %>%
   summarise(prop_old = mean(prop_old), P = mean(occupied), n = n(), .groups = "drop") %>%
   filter(n >= 8)
 
-curve_cols <- c("Periphery (13, 15, 17, 18)" = "grey25", "Refuge (14)" = "#E07B3F")
+curve_cols <- c("Periphery (13, 15, 17, 18)" = "grey25", "Core (14)" = "#E07B3F")
 
 ## Shared look for the four Figure 4 panels: same scale of type as Figures 1-2,
 ## with more clearance between each axis and its title than theme_science gives.
@@ -265,6 +281,7 @@ p_occ <- ggplot() +
   ## the bins are counts of site-years, so the size key says so
   scale_size_area(name = "Site-years", max_size = 9, breaks = c(50, 200, 500)) +
   ## top-left: the size key holds the bottom-right corner
+  ## P value of the reported model (m_int, 8,066 site-years), as quoted in the Results
   annotate("text", x = -Inf, y = Inf, hjust = -0.07, vjust = 1.6, size = 7,
            fontface = "bold", label = sprintf("Interaction P %s", fmt_p(p_int))) +
   coord_cartesian(ylim = c(0, 0.5)) +
@@ -282,7 +299,7 @@ p_occ <- ggplot() +
   guides(colour = guide_legend(order = 1, position = "top",
                                override.aes = list(linewidth = 2.2)),
          ## stacked, not horizontal: a row of three keys is wide enough to sit
-         ## over the refuge confidence band
+         ## over the core confidence band
          size   = guide_legend(order = 2, title.position = "top",
                                override.aes = list(fill = "grey60", colour = "white")))
 save_fig(p_occ, "Fig4d_site_occupancy_refuge_periphery", width = 10, height = 8)
@@ -388,7 +405,7 @@ p4a <- ggplot() +
   scale_x_continuous(breaks = seq(-126, -123, by = 1)) +
   coord_sf(xlim = xlim_m, ylim = ylim_m, expand = FALSE) +
   facet_wrap(~ period, nrow = 1, axes = "all") +
-  labs(x = NULL, y = NULL, title = "Spatial collapse of spawning from periphery to core refuge") +
+  labs(x = NULL, y = NULL, title = "Spatial collapse of spawning from periphery to core") +
   theme_fig4 +
   theme(strip.background = element_blank(),
         strip.text       = element_text(size = 27),
@@ -503,6 +520,17 @@ p4c <- ggplot() +
 save_fig(p4a, "Fig4a_spawn_sites_two_periods", width = 16, height = 9)
 save_fig(p4b, "Fig4b_percent_change_by_area",  width = 11, height = 14)
 save_fig(p4c, "Fig4c_site_loss_vs_exploitation", width = 10, height = 8)
+
+save_figdata(map_sites %>% ungroup() %>%
+               transmute(period, management_area = StatisticalArea, location_code = LocationCode, Longitude, Latitude,
+                         years_spawned = n_yrs_spawned, mean_annual_SB_t = mean_bio), "Fig4A_sites")
+save_figdata(chg_long %>% transmute(management_area = area_f, metric, change_pct = pct), "Fig4B_change")
+save_figdata(area_loss_p %>% transmute(management_area = StatisticalArea, historical_sites = n_sites,
+                                       relative_exploitation_rate = exploit, prop_sites_lost = prop_lost), "Fig4C_areas")
+save_figdata(expl_grid %>% transmute(relative_exploitation_rate = exploit, fit, lo95 = lo, hi95 = hi), "Fig4C_curve")
+save_figdata(bins %>% transmute(management_area = area_str, prop_age5plus = prop_old, prop_occupied = P,
+                                n_site_years = n), "Fig4D_bins")
+save_figdata(gr %>% transmute(curve, prop_age5plus = prop_old, fit, lo95 = lo, hi95 = hi), "Fig4D_curves")
 
 ## Layout mirrors the hand-assembled version: the two maps span the top left, the
 ## per-area bars run full height on the right, the two model panels sit beneath

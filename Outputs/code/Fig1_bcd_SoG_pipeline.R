@@ -25,7 +25,10 @@ cluster_cols_9 <- c(
   "18" = "#3461A8", "19" = "#8B6BAE", "16" = "#C03B3B", "28" = "#2D6A4F",
   "29" = "#1A2F6B")
 
-font_add(family = "helvetica", regular = "/System/Library/Fonts/Helvetica.ttc")
+## Helvetica on macOS; elsewhere the default sans-serif font, so the script runs on any system
+FONT_REG <- "/System/Library/Fonts/Helvetica.ttc"
+if (!file.exists(FONT_REG)) FONT_REG <- systemfonts::match_fonts("Arial")$path
+font_add(family = "helvetica", regular = FONT_REG)
 showtext_auto()
 
 break_year  <- 1984
@@ -205,6 +208,19 @@ p2 <- ggplot(spawning_sog, aes(x = Year, y = Latitude)) +
   scale_y_continuous(expand = expansion(mult = c(0.05, 0.15))) +
   labs(x = "Year", y = "Latitude", title = NULL) +
   common_panel
+
+## plotted values, collected in Data S1 by DataS1_figure_data.R
+FIGDATA <- file.path(ALIGNED, "Outputs/figure_data"); dir.create(FIGDATA, recursive = TRUE, showWarnings = FALSE)
+save_figdata <- function(x, name)
+  readr::write_csv(mutate(ungroup(x), across(where(is.array), as.vector)), file.path(FIGDATA, paste0(name, ".csv")))
+save_figdata(m1_occupancy %>% rename(occupied_sections = n_active), "Fig1B_annual")
+save_figdata(layer_data(p_occupancy, 3) %>% transmute(Year = x, fit = y, lo95 = ymin, hi95 = ymax), "Fig1B_smooth")
+save_figdata(d %>% transmute(Year, SB_kt = SBk, occupancy, phase), "Fig1C_annual")
+save_figdata(spawning_sog %>% arrange(Year, StatisticalArea, LocationCode) %>%
+               transmute(Year, management_area = StatisticalArea, location_code = LocationCode,
+                         Latitude, SB_t = Spawning_biomass), "Fig1D_sites")
+save_figdata(bind_rows(mutate(pred_05, edge = "southern (5% quantile)"), mutate(pred_95, edge = "northern (95% quantile)")) %>%
+               transmute(edge, Year, fit, lo95 = fit - 1.96 * se, hi95 = fit + 1.96 * se), "Fig1D_edges")
 
 ## ---- Save (same size as the Rmd: 9 x 6 in, aligned panels) ----
 plots_aligned <- align_patches(p_occupancy, pd, p2)

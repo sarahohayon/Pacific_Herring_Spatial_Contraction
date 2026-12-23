@@ -26,6 +26,7 @@ Raw_data/Biosample_Strait_of_Georgia.csv
 Figures/
 Outputs/figures/
 Outputs/tables/
+Outputs/figure_data/
 Outputs/code/*.html
 
 # ---- Code and outputs not used in the paper ----------------------------------

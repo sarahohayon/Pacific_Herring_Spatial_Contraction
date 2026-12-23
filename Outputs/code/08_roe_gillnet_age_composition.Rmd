@@ -1,7 +1,7 @@
 ---
 title: "08 - Age composition of the roe-gillnet catch"
 subtitle: "Which ages the roe gillnets took, compared with the test fishery (Fig. S2)"
-author: "Sarah Ohayon, Jacob T. Dingwall, Amanda E. Bates"
+author: "Sarah Ohayon, Jacob T. Dingwall, Jaclyn S. Cleary, Amanda E. Bates"
 date: "`r Sys.Date()`"
 output:
   html_document:

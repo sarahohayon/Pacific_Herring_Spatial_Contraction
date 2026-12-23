@@ -5,7 +5,7 @@
 ## c  mean length-at-age: reduction fishery before the closure, test fishery after it
 ## d  proportion of older fish in the test fishery, with its change point; the 1984-1986
 ##    collapse years are shaded
-## Panel a is rebuilt only so that all four panels share the same widths.
+## Panel a (catch by fishery and gear) is built here too, so all four panels share the same widths.
 ## Panels are saved to Figures/Main/Figure 2.
 ## Run from Outputs/code:  Rscript Fig2bcd_manuscript_style.R
 ## =============================================================================
@@ -25,7 +25,10 @@ BIO_AREAS <- c(13, 14, 15, 17, 18)
 MIN_FISH  <- 30
 
 ## ---- style ----
-font_add(family = "helvetica", regular = "/System/Library/Fonts/Helvetica.ttc")
+## Helvetica on macOS; elsewhere the default sans-serif font, so the script runs on any system
+FONT_REG <- "/System/Library/Fonts/Helvetica.ttc"
+if (!file.exists(FONT_REG)) FONT_REG <- systemfonts::match_fonts("Arial")$path
+font_add(family = "helvetica", regular = FONT_REG)
 showtext_auto()
 
 break_year  <- 1984
@@ -59,13 +62,13 @@ common_panel <- list(scale_x_decades, theme_science, theme(legend.position = "no
 fishery_gear_cols <- c(
   "Reduction/Winter/Seine"   = "#2F6F8F",
   "Food & bait/Winter/Seine" = "#A7CDE3",
-  "Roe/Spring/Seine"         = "#A52A4A",
-  "Roe/Spring/Gillnet"       = "#7B1B38")
+  "Roe/Spring/Seine"         = "#D69C4E",
+  "Roe/Spring/Gillnet"       = "#6B1C3A")
 SOURCE_COLS <- c(
   "Reduction Fishery" = "#2F6F8F",
   "Food & Bait"       = "#9BC5E8",
-  "Roe Seine"         = "#A52A4A",
-  "Roe Gillnet"       = "#7B1B38",
+  "Roe Seine"         = "#D69C4E",
+  "Roe Gillnet"       = "#6B1C3A",
   "Test Fishery"      = "#4A4A4A")
 age_palette <- setNames(
   c("#2D6A4F","#40916C","#74C69D","#B7E4C7","#FFD166","#F4A261","#E76F51","#C0392B"),
@@ -195,6 +198,10 @@ p_propold <- ggplot() +
 ## ============================================================
 ## c - mean length at age
 ## ============================================================
+## The panel shows every test-fishery sample with lengths, including 1975 (all gears), and the
+## reduction-fishery samples to 1972.
+## The length-at-age tests in the Results (Fig2c_length_at_age_tests.R) and all age-structure
+## analyses use the seine samples from 1977 only (keep_tf in 00_setup.R).
 AGES <- 2:9; LINE_AGES <- 2:9; MIN_N <- 30
 bio <- Biosample_sog %>%
   mutate(Year = as.integer(Year),
@@ -202,7 +209,7 @@ bio <- Biosample_sog %>%
          length_mm = suppressWarnings(readr::parse_number(as.character(length_mm))),
          stat_area = suppressWarnings(readr::parse_number(as.character(stat_area)))) %>%
   filter(stock_assessment_region == "Strait of Georgia", stat_area %in% BIO_AREAS,
-         source %in% c("Reduction Fishery","Test Fishery"), tf_ok(source, Year, gear),
+         source %in% c("Reduction Fishery","Test Fishery"),
          !is.na(Year), !is.na(age), !is.na(length_mm), age %in% AGES)
 
 len_yr <- bio %>%
@@ -273,10 +280,13 @@ p_length <- ggplot(len_yr, aes(Year, mean_len_cm, colour = age_lbl, linetype = d
 
 ## ============================================================
 ## d - proportion age >= 5, test fishery: change point + phase means
+## The panel shows seine samples from the spawning season only (March-May). The change points in
+## the Results and Fig. S3, and the phase contrasts, use seine samples from all months
+## (04_demography_selectivity.Rmd), so annual values differ slightly from Fig. S3C.
 ## ============================================================
 sog_age <- Biosample_sog %>%
   mutate(age = suppressWarnings(as.numeric(age))) %>%
-  filter(Year >= 1977, gear %in% c("Seine","Other seine"),   # all months, from 1977
+  filter(as.numeric(month) %in% 3:5, gear %in% c("Seine","Other seine"),
          source == "Test Fishery", Year >= 1970, !is.na(age)) %>%
   group_by(Year) %>%
   summarise(n_fish = n(), n_age5 = sum(age >= 5), .groups = "drop") %>%
@@ -322,9 +332,26 @@ p_age5 <- ggplot(sog_age, aes(Year, prop_age5)) +
   common_panel + scale_size_area(max_size = 4, guide = "none") +
   labs(x = "Year", y = "Proportion of old fish (age ≥ 5)")
 
+## plotted values, collected in Data S1 by DataS1_figure_data.R
+FIGDATA <- file.path(ALIGNED, "Outputs/figure_data"); dir.create(FIGDATA, recursive = TRUE, showWarnings = FALSE)
+save_figdata <- function(x, name)
+  readr::write_csv(mutate(ungroup(x), across(where(is.array), as.vector)), file.path(FIGDATA, paste0(name, ".csv")))
+save_figdata(df_fs %>% filter(New_Year <= 2025) %>% transmute(Year = New_Year, cat, catch_t = sum_catch) %>%
+               tidyr::pivot_wider(names_from = cat, values_from = catch_t) %>%
+               left_join(SOG_tac %>% transmute(Year = New_Year, TAC_t = TAC_metric_tons), by = "Year"),
+             "Fig2A_catch_by_fishery")
+save_figdata(age_prop %>% ungroup() %>% transmute(source = source_clean, Year, n_fish_aged = n, n_age5plus = n_old,
+                                                  prop_age5plus = prop_old) %>% arrange(source, Year), "Fig2B_annual")
+save_figdata(pred_df %>% ungroup() %>% transmute(source = source_clean, Year, fit, lo95 = lwr, hi95 = upr), "Fig2B_smooth")
+save_figdata(len_yr %>% transmute(source = data_source, age, Year, n_fish = n, mean_length_cm = mean_len_cm, se_cm = se_len_cm) %>%
+               arrange(source, age, Year), "Fig2C_annual")
+save_figdata(sog_age %>% transmute(Year, n_fish_aged = n_fish, n_age5plus = n_age5, prop_age5plus = prop_age5,
+                                   segmented_fit = seg_fit), "Fig2D_annual")
+
 ## ---- align + save b, c, d ----
 plots_aligned <- align_patches(p_fishery, p_propold, p_length, p_age5)
+ggsave(file.path(OUT, "Fig2a_catch_by_fishery_gear.pdf"), plot = plots_aligned[[1]], width = 9, height = 6)
 ggsave(file.path(OUT, "Fig2b_propold_by_source.pdf"),   plot = plots_aligned[[2]], width = 9, height = 6)
 ggsave(file.path(OUT, "Fig2c_length_at_age.pdf"),       plot = plots_aligned[[3]], width = 9, height = 6)
 ggsave(file.path(OUT, "Fig2d_propold_testfishery.pdf"), plot = plots_aligned[[4]], width = 9, height = 6)
-cat("Saved b, c, d to", OUT, "\n")
+cat("Saved a, b, c, d to", OUT, "\n")

@@ -1,7 +1,7 @@
 ---
 title: "05 - Drivers of spawning occupancy"
 subtitle: "Results 2.3: AR(1)-GAMM model set, collinearity, alternative drivers and robustness (Supplementary Tables S4-S7, Figs. S4-S5)"
-author: "Sarah Ohayon, Jacob T. Dingwall, Amanda E. Bates"
+author: "Sarah Ohayon, Jacob T. Dingwall, Jaclyn S. Cleary, Amanda E. Bates"
 date: "`r Sys.Date()`"
 output:
   html_document:
@@ -419,6 +419,7 @@ figS4 <- rob %>%
         axis.text  = element_text(size = 13, colour = "black"),
         axis.title = element_text(size = 14))
 save_fig(figS4, "FigureS4_selectivity_robustness", width = 10, height = 5.5)
+save_figdata(rob %>% select(variant = Variant, model = Label, adj_R2 = `adj. R2`, P), "FigS4_robustness")
 figS4
 ```
 
@@ -430,7 +431,7 @@ figS4
 st  <- summary(m_full$gam)$s.table
 sm  <- smooth_estimates(m_full$gam) |> add_confint()
 vars   <- c("prop_old_wt","mean_SST","ONI_ann","mean_PDO")
-labs_v <- c(prop_old_wt = "Proportion of old fish removed (by weight)",
+labs_v <- c(prop_old_wt = "Proportion of old fish in catch (by weight)",
             mean_SST    = "Mean sea-surface temperature (°C)",
             ONI_ann     = "Oceanic Niño Index",
             mean_PDO    = "Pacific Decadal Oscillation")
@@ -455,9 +456,13 @@ mk <- function(v) {
 }
 
 figS5 <- (mk("prop_old_wt") | mk("mean_SST")) / (mk("ONI_ann") | mk("mean_PDO")) +
-  plot_annotation(tag_levels = "a") &
-  theme(plot.tag = element_text(face = "bold", size = 18))
+  plot_annotation(tag_levels = "A") &
+  theme(plot.tag = element_text(face = "bold", size = 20))
 save_fig(figS5, "FigureS5_partial_effects", width = 10, height = 8)
+save_figdata(map_dfr(vars, function(v) sm |> filter(.smooth == paste0("s(", v, ")")) |>
+                       transmute(driver = unname(labs_v[v]), x = .data[[v]], partial_effect = .estimate,
+                                 lo95 = .lower_ci, hi95 = .upper_ci)), "FigS5_smooths")
+save_figdata(dm |> select(Year, all_of(vars)), "FigS5_observed_drivers")
 figS5
 ```
 

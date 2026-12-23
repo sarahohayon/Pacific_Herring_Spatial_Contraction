@@ -104,7 +104,7 @@ cat(sprintf("\n1981-2024: pooled vs Area-14-only r = %.2f (n = %d yrs); pooled v
 cat("\n================ Q2  Test fishery: proportion old (by count) by area ================\n")
 tf <- annual_area %>% filter(src == "Test fishery", Year >= 1975) %>%
   mutate(phase = factor(PHASE3(Year), levels = c("Pre-collapse","Collapse","Post-collapse")),
-         group = ifelse(stat_area == 14, "Refuge (14)", "Periphery"))
+         group = ifelse(stat_area == 14, "Core (14)", "Periphery"))
 
 tf_phase <- tf %>% group_by(stat_area, phase) %>%
   summarise(n_years = n(), mean = mean(prop_old_n), sd = sd(prop_old_n), .groups = "drop") %>%
@@ -144,8 +144,8 @@ tfs <- bio %>%
   group_by(stat_area, Year, season, sample_number) %>%
   summarise(n = n(), n_old = sum(age >= OLD_AGE), .groups = "drop") %>%
   filter(n >= MIN_FISH) %>%
-  mutate(group = factor(ifelse(stat_area == 14, "Refuge14", "Periphery"),
-                        levels = c("Periphery", "Refuge14")),
+  mutate(group = factor(ifelse(stat_area == 14, "Core14", "Periphery"),
+                        levels = c("Periphery", "Core14")),
          phase = factor(ifelse(Year <= 1983, "Pre", "Post"), levels = c("Pre", "Post")),
          sid = factor(row_number()), yr = factor(Year), area = factor(stat_area))
 
@@ -170,7 +170,7 @@ for (a in c(13, 15, 17, 18)) {
   d  <- tfs %>% filter(phase == "Post", stat_area %in% c(14, a))
   m  <- glmer(cbind(n_old, n - n_old) ~ group + (1 | yr) + (1 | sid),
               family = binomial, data = d, control = ctl)
-  co <- summary(m)$coefficients["groupRefuge14", ]
+  co <- summary(m)$coefficients["groupCore14", ]
   glmm_tab <- bind_rows(glmm_tab, tibble(
     Contrast = sprintf("Post-collapse, Area 14 vs Area %d (%d vs %d samples)", a,
                        sum(d$stat_area == 14), sum(d$stat_area == a)),
@@ -186,11 +186,11 @@ print(glmm_tab %>% mutate(across(c(OR, lo, hi), ~ round(.x, 2)), P = signif(P, 2
 
 paired <- tfs %>% filter(phase == "Post") %>%
   group_by(Year, group) %>% summarise(p = sum(n_old) / sum(n), .groups = "drop") %>%
-  pivot_wider(names_from = group, values_from = p) %>% filter(!is.na(Refuge14), !is.na(Periphery))
+  pivot_wider(names_from = group, values_from = p) %>% filter(!is.na(Core14), !is.na(Periphery))
 cat(sprintf("Post-collapse years with both sampled: %d; Area 14 higher in %d; mean difference %+.3f (paired t P %s)\n",
-            nrow(paired), sum(paired$Refuge14 > paired$Periphery),
-            mean(paired$Refuge14 - paired$Periphery),
-            fmt_p(t.test(paired$Refuge14, paired$Periphery, paired = TRUE)$p.value)))
+            nrow(paired), sum(paired$Core14 > paired$Periphery),
+            mean(paired$Core14 - paired$Periphery),
+            fmt_p(t.test(paired$Core14, paired$Periphery, paired = TRUE)$p.value)))
 save_tab(glmm_tab, "prop_old_testfishery_area14_glmm")
 
 cat("\nWrote tables prop_old_*_by_area*.csv\n")

@@ -1,6 +1,6 @@
 ## =============================================================================
-## Null draws for the remaining drivers of Figure 3b and Table S10b (ONI, PDO and the two
-## removal metrics). Same scheme as Fig3b_null_draws.R; the draws are appended to its file.
+## Null draws for the remaining drivers of Figure 3b and Table S10b (ONI, PDO, the two
+## removal metrics and landed value per tonne). Same scheme as Fig3b_null_draws.R; the draws are appended to its file.
 ## Run after Fig3b_null_draws.R.
 ## =============================================================================
 suppressMessages({library(tidyverse); library(mgcv); library(nlme)})
@@ -17,7 +17,8 @@ EXTRA <- tribble(
   "ONI_ann",          "Oceanic Nino Index",                        "Climate",
   "mean_PDO",         "Pacific Decadal Oscillation",               "Climate",
   "old_removed_t",    "Tonnage of old fish removed",               "Fishery",
-  "old_removed_frac", "Population fraction of old fish removed",   "Fishery")
+  "old_removed_frac", "Population fraction of old fish removed",   "Fishery",
+  "value_per_ton",    "Value per tonne",                           "Fishery")
 r2_of <- function(d, v) {
   m <- tryCatch(gamm(as.formula(sprintf("logit_occ ~ s(%s, k = 5)", v)), data = d,
                      correlation = corAR1(form = ~ Year), method = "REML"), error = function(e) NULL)

@@ -1,7 +1,7 @@
 ---
 title: "04 - Size-selective fishing and the restructuring of population demography"
 subtitle: "Results 2.2: gear selectivity, length-at-age, age-structure change points (Supplementary Fig. S3)"
-author: "Sarah Ohayon, Jacob T. Dingwall, Amanda E. Bates"
+author: "Sarah Ohayon, Jacob T. Dingwall, Jaclyn S. Cleary, Amanda E. Bates"
 date: "`r Sys.Date()`"
 output:
   html_document:
@@ -43,7 +43,8 @@ gn_share_overall <- with(roe, sum(catch_t[gear_grp == "Gillnet"], na.rm = TRUE) 
                               sum(catch_t, na.rm = TRUE))
 gn_annual <- roe %>% group_by(Year, gear_grp) %>%
   summarise(c = sum(catch_t, na.rm = TRUE), .groups = "drop") %>%
-  group_by(Year) %>% summarise(share = c[gear_grp == "Gillnet"]/sum(c), .groups = "drop")
+  group_by(Year) %>% filter(any(gear_grp == "Gillnet")) %>%   # years with a gillnet fishery
+  summarise(share = c[gear_grp == "Gillnet"]/sum(c), .groups = "drop")
 
 cat(sprintf("Gillnets took %.0f%% of the roe catch 1972-2025; annual share IQR %.0f-%.0f%%\n",
             100*gn_share_overall,
@@ -344,9 +345,13 @@ panels <- map(seq_along(fig_cps), function(i) {
 ## no title: the figure is described by its legend in the Supplement; panel letters bold
 ## "Fish aged" legend only in panel a, inside the grey post-collapse band
 figS3 <- wrap_plots(panels, ncol = 1) +
-  plot_annotation(tag_levels = "a") &
-  theme(plot.tag = element_text(face = "bold", size = 18))
+  plot_annotation(tag_levels = "A") &
+  theme(plot.tag = element_text(face = "bold", size = 24))
 save_fig(figS3, "FigureS3_age_structure_changepoints", width = 9, height = 16.5)
+figS3_fits <- setNames(map(fig_cps[-1], ~ as.numeric(.x$fitted)), paste0(yvars[-1], "_fit"))
+save_figdata(bind_cols(ta %>% ungroup() %>% dplyr::select(Year, n_fish, dplyr::all_of(yvars)), as_tibble(figS3_fits)) %>%
+               left_join(phase_means("mean_age") %>% rowwise() %>%
+                           reframe(Year = x0:x1, mean_age_phase = m, mean_age_phase_se = se), by = "Year"), "FigS3_age_structure")
 figS3
 ```
 

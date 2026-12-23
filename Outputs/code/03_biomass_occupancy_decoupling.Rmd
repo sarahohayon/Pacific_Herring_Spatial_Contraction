@@ -1,7 +1,7 @@
 ---
 title: "03 - Biomass recovery without spatial recovery"
 subtitle: "Results 2.1: change-point, hysteresis, matched-biomass contrast, and the survey-rescaling sensitivity (Supplementary Table S3)"
-author: "Sarah Ohayon, Jacob T. Dingwall, Amanda E. Bates"
+author: "Sarah Ohayon, Jacob T. Dingwall, Jaclyn S. Cleary, Amanda E. Bates"
 date: "`r Sys.Date()`"
 output:
   html_document:
@@ -475,7 +475,9 @@ catch_area <- read_csv(file.path(DERIVED, "catch_decomposition.csv"), show_col_t
   group_by(Year, area) %>%
   summarise(catch_kt = sum(catch_t, na.rm = TRUE)/1000, .groups = "drop") %>%
   mutate(area_f = factor(as.character(area), levels = names(area_cols))) %>%
-  filter(!is.na(area_f), Year %in% 1951:2025)
+  filter(!is.na(area_f), Year %in% 1951:2025) %>%
+  ## A year without catch has no row; without explicit zeros geom_area interpolates across it.
+  tidyr::complete(Year = 1951:2025, area_f, fill = list(catch_kt = 0))
 
 tac <- read_csv(F_TAC, show_col_types = FALSE) %>%
   rename_with(trimws) %>%
@@ -503,7 +505,12 @@ shade_layer <- geom_rect(data = shade_df,
                          inherit.aes = FALSE, fill = "grey85", alpha = 0.45)
 
 ## ---- a  Spawn biomass (SB) ------------------------------------------------
-p1a <- ggplot(d, aes(Year, SBk)) +
+## The spawn index runs one year past the 1951-2024 analysis window, so panel a also shows 2025.
+sb_index <- read_csv(file.path(DERIVED, "site_year_spawn_all.csv"), show_col_types = FALSE) %>%
+  filter(Year %in% 1951:2025) %>%
+  group_by(Year) %>% summarise(SBk = sum(spawn_bio_sum, na.rm = TRUE)/1000, .groups = "drop")
+stopifnot(all.equal(sb_index$SBk[match(d$Year, sb_index$Year)], d$SBk))
+p1a <- ggplot(sb_index, aes(Year, SBk)) +
   shade_layer +
   geom_line(linewidth = 0.9, lineend = "round") +
   geom_smooth(method = "gam", formula = y ~ s(x, k = 10), se = TRUE,
@@ -536,6 +543,14 @@ p1f <- ggplot(value_two, aes(Year)) +
   common_panel
 
 ## panels b, c and d of Figure 1 are drawn by Fig1_bcd_SoG_pipeline.R
+
+save_figdata(sb_index %>% rename(SB_kt = SBk), "Fig1A_annual")
+save_figdata(layer_data(p1a, 3) %>% transmute(Year = x, fit_kt = y, lo95_kt = ymin, hi95_kt = ymax), "Fig1A_smooth")
+save_figdata(catch_area %>% select(Year, management_area = area_f, catch_kt) %>%
+               pivot_wider(names_from = management_area, values_from = catch_kt, names_prefix = "area_") %>%
+               left_join(tac, by = "Year"), "Fig1E_catch_by_area")
+save_figdata(value_two %>% filter(Year >= 1951) %>%
+               rename(nominal_CAD_per_tonne = Nominal, real_2024CAD_per_tonne = Real2024), "Fig1F_value_per_tonne")
 for (nm in c("a","e","f")) {
   save_fig(get(paste0("p1", nm)), paste0("Fig1", nm, "_",
     c(a="SB", e="catch_by_area", f="value_per_tonne")[[nm]]))

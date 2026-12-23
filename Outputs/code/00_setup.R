@@ -28,7 +28,8 @@ RAW     <- file.path(PROJ_ROOT, "Raw_data")
 DERIVED <- file.path(PROJ_ROOT, "Outputs", "derived")
 FIGS    <- file.path(PROJ_ROOT, "Outputs", "figures")
 TABS    <- file.path(PROJ_ROOT, "Outputs", "tables")
-for (p in c(DERIVED, FIGS, TABS)) dir.create(p, recursive = TRUE, showWarnings = FALSE)
+FIGDATA <- file.path(PROJ_ROOT, "Outputs", "figure_data")   # plotted values, collected in Data S1
+for (p in c(DERIVED, FIGS, TABS, FIGDATA)) dir.create(p, recursive = TRUE, showWarnings = FALSE)
 
 ## ---- raw data files ---------------------------------------------------------
 F_SPAWN   <- file.path(RAW, "Pacific_herring_spawn_index_data_2025_EN.csv")
@@ -224,6 +225,13 @@ save_fig <- function(plot, name, width = 9, height = 6, dpi = 300) {
   invisible(plot)
 }
 
+## Values plotted in one figure panel, e.g. save_figdata(df, "Fig1A_annual"); DataS1_figure_data.R
+## collects them into Data S1.
+save_figdata <- function(x, name) {
+  x <- dplyr::mutate(dplyr::ungroup(x), dplyr::across(dplyr::where(is.array), as.vector))   # predict() returns arrays
+  readr::write_csv(x, file.path(FIGDATA, paste0(name, ".csv")))
+  invisible(x)
+}
 save_tab <- function(x, name) {
   readr::write_csv(x, file.path(TABS, paste0(name, ".csv")))
   invisible(x)
