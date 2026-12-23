@@ -1,7 +1,5 @@
 # Biomass recovery masks spatial collapse in Pacific herring following loss of old fish
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24735346.svg)](https://doi.org/10.5281/zenodo.24735346)
-
 Analysis code for the Strait of Georgia Pacific herring study (Ohayon, Dingwall, Cleary & Bates).
 Every statistic, table and figure in the paper and its supplement is produced by the files
 here, starting from the raw DFO extracts (the catch and TAC extracts are not public; see Data).
@@ -10,7 +8,7 @@ here, starting from the raw DFO extracts (the catch and TAC extracts are not pub
 
 ```
 Raw_data/              input data (see Data below)
-Outputs/code/          the analysis: 00_setup.R, 01-09, and the figure scripts
+Outputs/code/          the analysis: 00_setup.R, 01-10, and the figure scripts
 Outputs/derived/       series built by 01 and read by everything else
 run_all.R              runs the whole analysis in order
 ```
@@ -55,6 +53,7 @@ export RSTUDIO_PANDOC="/Applications/RStudio.app/Contents/Resources/app/quarto/b
 | `06_spatial_asymmetry_refuge.Rmd` | spatial collapse, historical exploitation and the Area 14 core (**Fig. 4**) |
 | `08_roe_gillnet_age_composition.Rmd` | age composition of the roe-gillnet catch against the test fishery (**Fig. S2**) |
 | `09_prop_old_by_area.R` | older fish in Area 14 versus the peripheral areas (Results) |
+| `10_reported_counts.R` | counts of spawn records, sites, sections and biological samples (Supplementary Materials) |
 | `Fig1_bcd_SoG_pipeline.R` | Figure 1 b, c, d |
 | `Fig2bcd_manuscript_style.R` | Figure 2 a, b, c, d |
 | `Fig2c_length_at_age_tests.R` | length-at-age tests quoted in the Results |

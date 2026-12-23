@@ -24,6 +24,7 @@ if (!has_dfo_catch) {
 
 scripts <- c(
   "09_prop_old_by_area.R",          # Area 14 versus the peripheral areas (Results)
+  "10_reported_counts.R",           # counts of records, sites and samples (Supplementary Materials)
   "Fig1_bcd_SoG_pipeline.R",        # Figure 1 b, c, d
   "Fig2bcd_manuscript_style.R",     # Figure 2 a, b, c, d
   "Fig2c_length_at_age_tests.R",    # length-at-age tests (Results)
