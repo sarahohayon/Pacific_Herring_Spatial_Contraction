@@ -1,5 +1,7 @@
 # Biomass recovery masks spatial collapse in Pacific herring following loss of old fish
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25581921.svg)](https://doi.org/10.5281/zenodo.25581921)
+
 Analysis code for the Strait of Georgia Pacific herring study (Ohayon, Dingwall, Cleary & Bates).
 Every statistic, table and figure in the paper and its supplement is produced by the files
 here, starting from the raw DFO extracts (the catch and TAC extracts are not public; see Data).
