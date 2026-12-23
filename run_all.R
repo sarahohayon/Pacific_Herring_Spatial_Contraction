@@ -39,7 +39,8 @@ scripts <- c(
 
 for (f in reports) {
   message("== render ", f)
-  rmarkdown::render(f, quiet = TRUE, envir = new.env())
+  status <- system2("Rscript", c("-e", shQuote(sprintf("rmarkdown::render('%s', quiet = TRUE)", f))))
+  if (status != 0) stop(f, " failed")
 }
 for (f in scripts) {
   message("== run    ", f)
